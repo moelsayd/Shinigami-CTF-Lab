@@ -1,0 +1,60 @@
+{
+  "id": "room62_race_upload",
+  "title": "API Schema Mismatch",
+  "level": "Hard",
+  "order": 7,
+  "points": 1740,
+  "type": "legacy",
+  "scenario": "TOCTOU + CSRF",
+  "skills": [
+    "Business-Logic"
+  ],
+  "ports": {
+    "web": 9701,
+    "shell": 9702,
+    "vault": 9704
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "فيه فحص وتنفيذ في مكانين مختلفين؛ السؤال هو مين بيثق في مين."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the target thoroughly to find all services.",
+    "Identify the web application. Log in and explore the file upload functionality.",
+    "Notice the discrepancy between frontend validation (JavaScript) and backend acceptance (API schema mismatch).",
+    "Upload a non-image file (e.g., Python script) by bypassing the frontend check directly.",
+    "Exploit the race condition window: upload the script, then immediately access it to achieve remote code execution.",
+    "Use the RCE to read the flag from /root/flag.txt.",
+    "Alternatively, exploit the CSRF vulnerability in the \"Share with Admin\" feature to trick the admin into visiting a malicious URL, revealing a secret.",
+    "As a third path, use the SSH service with credentials found in configuration or through RCE.",
+    "Beware of fake flags in debug and admin responses."
+  ],
+  "flag_len": 21,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "TOCTOU + CSRF"
+  ],
+  "difficulty_score": 8
+}

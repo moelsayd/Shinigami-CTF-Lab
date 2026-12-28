@@ -1,0 +1,53 @@
+{
+  "id": "e8_js_archaeology",
+  "title": "JS Archaeology",
+  "level": "Elite",
+  "order": 9,
+  "points": 3100,
+  "type": "legacy",
+  "scenario": "A marketing site and one bundle. The bundle knows about an endpoint the page never calls, and it ships the key for it.",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 14051,
+    "legacy": 14052
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "legacy"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "Read the bundle, not the page.",
+    "The bundle defines a LEGACY object with a base path and two keys; one of them is marked as old.",
+    "Send the live key to /legacy/report."
+  ],
+  "tasks": [
+    "Map the site and find the script it loads.",
+    "Read the bundle for paths the UI does not use.",
+    "Work out which key in it is live.",
+    "Call the legacy endpoint with that key and read the report."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "grep"
+  ],
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 2
+  },
+  "topics": [
+    "recon",
+    "client-side analysis",
+    "API discovery"
+  ],
+  "difficulty_score": 11
+}

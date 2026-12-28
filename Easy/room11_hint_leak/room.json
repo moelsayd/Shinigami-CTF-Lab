@@ -1,0 +1,46 @@
+{
+  "id": "room11_hint_leak",
+  "title": "Default Creds + Hint Leak",
+  "level": "Easy",
+  "order": 11,
+  "points": 276,
+  "type": "legacy",
+  "scenario": "Developer notes leakage",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 8888
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The server is on port 8888. Use a wordlist to discover hidden files.",
+    "Check for common development or documentation files like `dev-notes.txt`.",
+    "Once you have the password, visit `/login` and try admin:admin123."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Enumerate the web server (port 8888) using gobuster or dirb.",
+    "Find the file `dev-notes.txt` and read its contents.",
+    "Use the discovered credentials to log in via `/login`.",
+    "Retrieve the flag after successful authentication."
+  ],
+  "flag_len": 22,
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Developer notes leakage"
+  ],
+  "difficulty_score": 6
+}

@@ -1,0 +1,82 @@
+{
+  "id": "room74_android_enterprise",
+  "title": "Compromised Android Enterprise",
+  "level": "Hard",
+  "order": 24,
+  "points": 2420,
+  "type": "legacy",
+  "scenario": "APK reversing + JWT",
+  "skills": [
+    "Mobile"
+  ],
+  "ports": {
+    "proxy": 12001,
+    "adb": 12022,
+    "api": 12033,
+    "mobile": 12044,
+    "worker": 12055,
+    "monitor": 12066
+  },
+  "health": [
+    {
+      "port": "proxy"
+    },
+    {
+      "port": "adb"
+    },
+    {
+      "port": "api"
+    },
+    {
+      "port": "mobile"
+    },
+    {
+      "port": "worker"
+    },
+    {
+      "port": "monitor"
+    }
+  ],
+  "hints": [
+    "Worker JWT secret is \"worker_secret_456\", found in the APK strings.",
+    "The ADB password hash is bcrypt. Use hashcat mode 3200 or john --format=bcrypt.",
+    "Upload a file to Worker using `curl -X POST -d \"admin_pipeline\" http://127.0.0.1:12055/upload`.",
+    "Run `strings` on the APK to find JWT_SECRET and ADB user/host.",
+    "JWT kid injection: set kid=/dev/null for an empty secret key, sign with empty string."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the enterprise mobile infrastructure. Many services are present.",
+    "Obtain the enterprise APK from the main portal.",
+    "Reverse engineer the APK (use `unzip -p` and `strings`) to extract JWT secret, internal API endpoints, and ADB credentials hint.",
+    "Log into the web portal as guest/guest. Notice the ADB password hash.",
+    "Crack the PBKDF2-SHA256 hash offline to obtain the ADB password.",
+    "Connect to the ADB service. You are in a restricted Android shell.",
+    "Find and exploit the SUID misconfigured `find` binary to read `/data/system/flag_part1.txt`. Retrieve the first part of the flag.",
+    "Analyze the JWT from the portal. Exploit the kid injection (kid=/dev/null) to forge an admin token.",
+    "Use the admin token to access the Internal API's secret endpoint (`/api/secret`) to get the second part of the flag.",
+    "Discover the Mobile API via host header manipulation (`m.eclipse.internal`) to find the Worker URL.",
+    "Upload a file containing \"admin_pipeline\" to the Worker. Then forge an admin JWT for the Worker (different secret; find it via APK or try kid injection) and read the worker memory to find the third part of the flag.",
+    "Combine all flag parts. The monitoring service contains only fake flags.",
+    "Beware of multiple fake flags throughout the environment."
+  ],
+  "flag_len": 40,
+  "simulated": true,
+  "simulation_note": "Proxy, API, worker and monitor are real services; the adb shell used in the last step is simulated.",
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "apktool",
+    "jwt tool",
+    "netcat"
+  ],
+  "topics": [
+    "APK reversing + JWT"
+  ],
+  "difficulty_score": 13
+}

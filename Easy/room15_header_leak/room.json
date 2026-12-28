@@ -1,0 +1,45 @@
+{
+  "id": "room15_header_leak",
+  "title": "HTTP Header Leak",
+  "level": "Easy",
+  "order": 15,
+  "points": 347,
+  "type": "legacy",
+  "scenario": "Hidden response headers",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 5050
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The value of that header is the flag itself.",
+    "Run: curl -I http://localhost:5050",
+    "Look for a header named X-Flag."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Identify the web service port (5050).",
+    "Use curl with -I or -v to examine the HTTP response headers.",
+    "Locate the custom header that contains the flag."
+  ],
+  "flag_len": 16,
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Hidden response headers"
+  ],
+  "difficulty_score": 7
+}

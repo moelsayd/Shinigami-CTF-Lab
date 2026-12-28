@@ -1,0 +1,54 @@
+{
+  "id": "room31_ssrf_internal",
+  "title": "SSRF Filter Bypass",
+  "level": "Medium",
+  "order": 13,
+  "points": 618,
+  "type": "legacy",
+  "scenario": "Decimal IP bypass",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "api": 6083,
+    "web": 6082
+  },
+  "health": [
+    {
+      "port": "api"
+    },
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "View the HTML source of the login page.",
+    "Try replacing 127.0.0.1 with its decimal form: 2130706433.",
+    "robots.txt reveals /backup/ and /fake-admin.",
+    "The backup file at /backup/config.bak shows the filter and a TODO about hex/decimal IPs."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Recon the main web server on port 6082: check robots.txt, source code comments.",
+    "Find the backup file and read it to understand the SSRF filter and internal target.",
+    "Login using leaked credentials (admin / password123).",
+    "Exploit the SSRF endpoint, bypass the filter (hint: use decimal IP representation).",
+    "Access the internal admin panel and retrieve the real flag.",
+    "(Cyber Deception) Ignore the fake flag at /fake-admin."
+  ],
+  "flag_len": 25,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Decimal IP bypass"
+  ],
+  "difficulty_score": 13
+}

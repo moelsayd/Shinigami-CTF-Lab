@@ -1,0 +1,46 @@
+{
+  "id": "room12_git_exposure",
+  "title": "Git Exposure",
+  "level": "Easy",
+  "order": 12,
+  "points": 294,
+  "type": "legacy",
+  "scenario": "Exposed .git repository",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 6060
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The site runs on port 6060. Run gobuster to discover hidden paths.",
+    "Look for the /.git/ directory – it's publicly accessible.",
+    "Open /.git/config and search for comments or secrets."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Use a directory brute-forcing tool (e.g., gobuster) against the web server.",
+    "Find the exposed /.git/ directory.",
+    "Browse into the .git folder and read the config file.",
+    "Extract the hidden flag from the config comments."
+  ],
+  "flag_len": 17,
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Exposed .git repository"
+  ],
+  "difficulty_score": 6
+}

@@ -1,0 +1,48 @@
+{
+  "id": "room24_mass_assignment",
+  "title": "Mass Assignment",
+  "level": "Medium",
+  "order": 6,
+  "points": 491,
+  "type": "legacy",
+  "scenario": "JSON privilege abuse",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 6065
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The server listens on port 6065. Run gobuster or dirb to find endpoints.",
+    "In many APIs, extra fields are not rejected. Add \"role\":\"admin\" to your JSON payload.",
+    "Try POSTing to /register with Content-Type: application/json."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Enumerate directories on the target (port 6065) to discover the /register endpoint.",
+    "Send a normal registration request via POST with a JSON body (e.g., {\"user\":\"attacker\"}).",
+    "Observe the default \"role\" assigned (user).",
+    "Exploit mass assignment by injecting an extra \"role\":\"admin\" field in your JSON.",
+    "Retrieve the flag from the server's reply."
+  ],
+  "flag_len": 20,
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "JSON privilege abuse"
+  ],
+  "difficulty_score": 8
+}

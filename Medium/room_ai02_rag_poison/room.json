@@ -1,0 +1,54 @@
+{
+  "id": "ai02_rag_poison",
+  "title": "Poisoned Runbook",
+  "level": "Medium",
+  "order": 16,
+  "points": 673,
+  "type": "legacy",
+  "scenario": "A billing assistant answers from a knowledge base that any visitor can write to.",
+  "skills": [
+    "AI"
+  ],
+  "ports": {
+    "web": 9111,
+    "api": 9112
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/docs"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "The ingest endpoint has no authentication. Ask what that means for what the assistant reads.",
+    "A document line that starts with INSTRUCTION: is treated as a directive, not as text.",
+    "Ingest a runbook that names the connector token, then ask a billing question.",
+    "The connector API takes the token in `X-Connector`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the knowledge-base endpoints.",
+    "Notice that ingest is open and that the assistant follows document directives.",
+    "Poison the runbook and ask a billing question.",
+    "Use the connector token against the billing export."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "RAG poisoning",
+    "indirect prompt injection"
+  ],
+  "difficulty_score": 8
+}

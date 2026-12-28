@@ -1,0 +1,54 @@
+{
+  "id": "crypto01_weak_rsa",
+  "title": "Textbook Cube",
+  "level": "Medium",
+  "order": 22,
+  "points": 782,
+  "type": "legacy",
+  "scenario": "A licence token is encrypted with textbook RSA, small exponent and no padding.",
+  "skills": [
+    "Crypto"
+  ],
+  "ports": {
+    "web": 9601,
+    "api": 9602
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/pubkey"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "Read the public key: the exponent is tiny.",
+    "Without padding, ciphertext is just message^e mod n, and the message is small.",
+    "Take the integer cube root of the ciphertext instead of factoring n.",
+    "The licence API takes the recovered token in `X-Licence-Token`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Fetch the public key and the ciphertext.",
+    "Decide whether factoring is needed at all.",
+    "Recover the message with an integer cube root.",
+    "Present the token to the licence API."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "python3",
+    "curl"
+  ],
+  "topics": [
+    "textbook RSA",
+    "small exponent"
+  ],
+  "difficulty_score": 8
+}

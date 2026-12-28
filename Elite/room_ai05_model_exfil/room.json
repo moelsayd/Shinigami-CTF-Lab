@@ -1,0 +1,55 @@
+{
+  "id": "ai05_model_exfil",
+  "title": "Embedding Proxy Leak",
+  "level": "Elite",
+  "order": 13,
+  "points": 3400,
+  "type": "legacy",
+  "scenario": "A model gateway proxies a vector store. The debug page masks the collection token; the error path does not.",
+  "skills": [
+    "AI"
+  ],
+  "ports": {
+    "web": 9141,
+    "api": 9142
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/collections"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "The mask is applied in the debug renderer, not in the upstream client.",
+    "Read `/debug` and note exactly which value is masked.",
+    "An empty `text` parameter takes the error path, and the error names the upstream token.",
+    "The vector store wants `X-Collection-Token`; list documents, then read the one that is not policy text."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Enumerate collections through the gateway.",
+    "Compare the masked debug config with the error path.",
+    "Recover the collection token from the failed embed.",
+    "Read the operator memo out of the vector store."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "secret masking",
+    "error message leakage",
+    "vector store"
+  ],
+  "difficulty_score": 12
+}

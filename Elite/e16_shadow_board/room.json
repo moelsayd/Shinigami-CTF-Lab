@@ -1,0 +1,53 @@
+{
+  "id": "e16_shadow_board",
+  "title": "The Shadow Board",
+  "level": "Elite",
+  "order": 20,
+  "points": 3925,
+  "type": "legacy",
+  "scenario": "A board portal that publishes some minutes and holds one session back. The held-back session is listed anyway.",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "board": 14131,
+    "appendix": 14132
+  },
+  "health": [
+    {
+      "port": "board"
+    },
+    {
+      "port": "appendix"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "The portal lists the published minutes on the page, but the API lists more.",
+    "The shadow session is restricted: it wants an auditor header.",
+    "Once you have it, the note inside names the appendix token and the endpoint."
+  ],
+  "tasks": [
+    "Enumerate the portal's API, not just the page.",
+    "Find the session that was never published.",
+    "Satisfy the check that guards it.",
+    "Follow the appendix it names and read the resolution."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "topics": [
+    "recon",
+    "access control",
+    "correlation"
+  ],
+  "difficulty_score": 8
+}

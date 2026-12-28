@@ -1,0 +1,49 @@
+{
+  "id": "room27_internal_api",
+  "title": "Internal Endpoint Exposure",
+  "level": "Medium",
+  "order": 9,
+  "points": 545,
+  "type": "legacy",
+  "scenario": "BOLA / IDOR",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 6069
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Use gobuster or dirb with api-related wordlists (api, v1, internal, debug).",
+    "The internal users endpoint accepts an id parameter and doesn't enforce access control.",
+    "A debug route is also available – it often contains more than just errors."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Discover available API routes on port 6069 (try /api, /api/v1, etc.).",
+    "Examine the public /api/v1/users endpoint.",
+    "Locate the exposed internal endpoint /api/v1/internal/users.",
+    "Exploit the BOLA vulnerability by requesting specific user IDs to find hidden secrets.",
+    "Alternatively, discover the debug endpoint and retrieve the flag directly."
+  ],
+  "flag_len": 24,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "BOLA",
+    "IDOR"
+  ],
+  "difficulty_score": 11
+}

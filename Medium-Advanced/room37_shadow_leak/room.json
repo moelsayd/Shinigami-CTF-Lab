@@ -1,0 +1,54 @@
+{
+  "id": "room37_shadow_leak",
+  "title": "Shadow Data Leak",
+  "level": "Medium-Advanced",
+  "order": 1,
+  "points": 800,
+  "type": "legacy",
+  "scenario": "Archive extraction",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 7080
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Check the backup directory. How do you handle .zip?",
+    "Inside the zip, examine .git files for hidden paths.",
+    "The debug endpoint returns credentials. Use them.",
+    "The search function in the admin panel has a classic SQL injection."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Your only starting point is the target's IP. Run nmap and gobuster.",
+    "Discover the hidden graph: every file is a node leading to the next.",
+    "Extract the archive, dredge the .git history, and find the debug endpoint.",
+    "Use the leaked debug data to pivot to the admin panel.",
+    "Exploit the final node (SQLi) to retrieve the shadow flag.",
+    "Ignore /backup/fake_flag.txt – it’s a deception."
+  ],
+  "flag_len": 22,
+  "binary_flags": [
+    "shadow.db"
+  ],
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "Archive extraction"
+  ],
+  "difficulty_score": 8
+}

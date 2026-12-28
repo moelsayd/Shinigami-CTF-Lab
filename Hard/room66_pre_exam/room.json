@@ -1,0 +1,68 @@
+{
+  "id": "room66_pre_exam",
+  "title": "Hard Practical Challenge",
+  "level": "Hard",
+  "order": 11,
+  "points": 1900,
+  "type": "legacy",
+  "scenario": "GraphQL introspection, an unguarded role mutation and a queued pickle task",
+  "skills": [
+    "Binary"
+  ],
+  "ports": {
+    "graphql": 10101,
+    "worker": 10102,
+    "shell": 10103,
+    "vault": 10130
+  },
+  "health": [
+    {
+      "port": "graphql"
+    },
+    {
+      "port": "worker"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "The service account shell holds the same token.",
+    "The GraphQL introspection reveals a mutation `updateUserRole` that does not check authorization.",
+    "After becoming admin, use the `createTask` mutation with a command prefixed \"PICKLE:\" followed by a hex-encoded pickle payload.",
+    "The SSRF at `/proxy?url=` blocks localhost but allows alternative representations like `127.1` or `0x7f000001`.",
+    "The worker at `/process` accepts pickle objects. Make it read `vault.token`; the flag itself lives in the vault and needs `X-Vault-Token`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the entire target infrastructure. Find all open services.",
+    "Discover the GraphQL endpoint. Use introspection to understand the data model.",
+    "Log in and notice that your role is \"user\". Find a way to escalate to \"admin\" via an unprotected mutation.",
+    "As admin, create a malicious task that will be processed by the internal worker service.",
+    "The internal worker is not directly accessible (blocked by firewall). Use the SSRF proxy to reach it.",
+    "Bypass the SSRF filter to deliver a pickled payload to the worker, achieving RCE.",
+    "Retrieve the real flag from the worker service.",
+    "Alternatively, use SSH with credentials extracted from the system.",
+    "Beware of fake flags in GraphQL responses and debug pages."
+  ],
+  "flag_len": 27,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "SSRF + Pickle"
+  ],
+  "difficulty_score": 13
+}

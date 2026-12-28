@@ -1,0 +1,53 @@
+{
+  "id": "room29_real_chain",
+  "title": "Web → SSH → Escape",
+  "level": "Medium",
+  "order": 11,
+  "points": 582,
+  "type": "legacy",
+  "scenario": "Multi-service compromise",
+  "skills": [
+    "Network"
+  ],
+  "ports": {
+    "web": 6072,
+    "ssh": 6073
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "ssh"
+    }
+  ],
+  "hints": [
+    "View the HTML source of the login page.",
+    "After SSH login, try: less /opt/flag.txt",
+    "Inside less, type !cat /opt/flag.txt and press Enter."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Recon the web service on port 6072. Find hidden credentials (view page source).",
+    "Log in as admin/admin123 to the web portal and note the SSH credentials.",
+    "Connect to the SSH simulator on port 6073 using the limited user.",
+    "You are in a restricted shell. Enumerate available commands (try less /opt/flag.txt).",
+    "Escape the restricted environment by invoking shell from within less (using !cat /opt/flag.txt).",
+    "Retrieve the flag."
+  ],
+  "flag_len": 26,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Multi-service compromise"
+  ],
+  "difficulty_score": 15
+}

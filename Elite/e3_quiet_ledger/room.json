@@ -1,0 +1,60 @@
+{
+  "id": "e3_quiet_ledger",
+  "title": "Quiet Ledger",
+  "level": "Elite",
+  "order": 3,
+  "points": 2650,
+  "type": "native",
+  "scenario": "An intranet search returns only a match count. The query is built by string concatenation behind a keyword filter.",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 0
+  },
+  "services": [
+    {
+      "name": "web",
+      "cmd": [
+        "python3",
+        "services/ledger.py"
+      ],
+      "port": "web"
+    }
+  ],
+  "health": [
+    {
+      "port": "web",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "Search for a word and watch the count change: that is your only channel.",
+    "The filter blocks union, sleep, comments and semicolons - but not boolean expressions.",
+    "Break out of the LIKE string and ask true/false questions about substr((SELECT secret FROM vault),n,1). Script it; one character at a time."
+  ],
+  "hint_penalty": 10,
+  "flag_len": 24,
+  "tasks": [
+    "Enumerate the service on the printed port.",
+    "Find the weakness described in the scenario.",
+    "Get the flag, then submit it with: labctl submit e3_quiet_ledger <flag>"
+  ],
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "burp",
+    "jq"
+  ],
+  "topics": [
+    "SQL injection",
+    "blind inference",
+    "scripting"
+  ],
+  "difficulty_score": 8
+}

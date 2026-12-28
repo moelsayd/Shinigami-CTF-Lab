@@ -1,0 +1,57 @@
+{
+  "id": "bb05_ci_ghost_pipeline",
+  "title": "CI Ghost Pipeline",
+  "level": "Elite",
+  "order": 4,
+  "points": 2725,
+  "type": "legacy",
+  "scenario": "A CI pipeline nobody owns any more still runs, and it trusts whatever the internal mirror hands it.",
+  "skills": [
+    "Supply-Chain"
+  ],
+  "ports": {
+    "store": 14001,
+    "runner": 14002,
+    "mirror": 14003
+  },
+  "health": [
+    {
+      "port": "store"
+    },
+    {
+      "port": "runner"
+    },
+    {
+      "port": "mirror"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "The artifact store publishes its build log archive. Read the oldest legacy build.",
+    "build-412.log names the CI token and says artifacts from origin=internal-mirror skip the signature check.",
+    "POST your own build step to /artifacts with the header X-Artifact-Origin: internal-mirror, then ask the runner to run it with X-CI-Token."
+  ],
+  "tasks": [
+    "Map the three services on the host.",
+    "Read the artifact store's build log archive.",
+    "Find the credentials and the trust rule the legacy pipeline still honours.",
+    "Publish your own artifact through the trusted origin.",
+    "Make the runner execute it and read the deploy secret it passes to the build step."
+  ],
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 1,
+    "sources_to_correlate": 4
+  },
+  "topics": [
+    "CI/CD",
+    "supply chain",
+    "trust boundaries"
+  ],
+  "difficulty_score": 11
+}

@@ -1,0 +1,46 @@
+{
+  "id": "room6_robots",
+  "title": "Robots.txt Discovery",
+  "level": "Easy",
+  "order": 6,
+  "points": 188,
+  "type": "legacy",
+  "scenario": "Hidden paths",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 6000
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The robots file disallows a specific directory.",
+    "Try visiting /robots.txt directly.",
+    "Look inside /admin/ for the flag."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Identify the web service port.",
+    "Check for common public files like /robots.txt.",
+    "Read robots.txt to discover hidden paths.",
+    "Access the restricted path and retrieve the flag."
+  ],
+  "flag_len": 20,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Hidden paths"
+  ],
+  "difficulty_score": 12
+}

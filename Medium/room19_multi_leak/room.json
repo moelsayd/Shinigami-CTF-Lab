@@ -1,0 +1,48 @@
+{
+  "id": "room19_multi_leak",
+  "title": "Multi-Stage Leak Chain",
+  "level": "Medium",
+  "order": 1,
+  "points": 400,
+  "type": "legacy",
+  "scenario": "robots.txt → backup chain",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 7070
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The disallowed path leads to a backup directory with an old config file.",
+    "Inside config.old, there is a reference to the flag's new location.",
+    "Check /robots.txt first."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Perform web reconnaissance on the target (port 7070).",
+    "Discover the robots.txt file and its disallowed path.",
+    "Access the leaked backup directory and examine its contents.",
+    "Read the old configuration file to find further clues.",
+    "Follow the revealed trail to retrieve the final flag."
+  ],
+  "flag_len": 22,
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "robots.txt → backup chain"
+  ],
+  "difficulty_score": 6
+}

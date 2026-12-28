@@ -1,0 +1,48 @@
+{
+  "id": "room33_race_login",
+  "title": "Race Condition Login",
+  "level": "Medium",
+  "order": 17,
+  "points": 691,
+  "type": "legacy",
+  "scenario": "Session timing abuse",
+  "skills": [
+    "Business-Logic"
+  ],
+  "ports": {
+    "web": 6085
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Send one request with admin:admin123 and another with admin:wrongpass simultaneously.",
+    "Read /dev-notes.txt for clues about the timing vulnerability.",
+    "Use a tool like `seq 1 2 | xargs -n1 -P2 curl ...` to send simultaneous requests."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Recon the login page (port 6085): check robots.txt and dev-notes.txt.",
+    "Understand that the login uses a multi‑threaded server with an artificial delay.",
+    "Exploit the race condition by sending two concurrent login requests: one with valid credentials, one with invalid but same username.",
+    "If successful, access the dashboard as admin and retrieve the real flag.",
+    "Ignore the fake flag placed at /fake-admin."
+  ],
+  "flag_len": 26,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Session timing abuse"
+  ],
+  "difficulty_score": 11
+}

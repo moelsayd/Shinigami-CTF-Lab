@@ -1,0 +1,60 @@
+{
+  "id": "e2_double_spend",
+  "title": "Double Spend",
+  "level": "Elite",
+  "order": 2,
+  "points": 2575,
+  "type": "native",
+  "scenario": "A wallet service redeems a 50-credit coupon. The balance is checked, then the write happens a moment later.",
+  "skills": [
+    "Business-Logic"
+  ],
+  "ports": {
+    "web": 0
+  },
+  "services": [
+    {
+      "name": "web",
+      "cmd": [
+        "python3",
+        "services/wallet.py"
+      ],
+      "port": "web"
+    }
+  ],
+  "health": [
+    {
+      "port": "web",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "One request at a time never goes below zero. The gap between the check and the write is the target.",
+    "Send the redemption several times at once (curl with & or a small threaded script). The flag appears when the balance goes negative.",
+    "Start with GET /api/wallet and POST /api/redeem with {\"code\":\"WELCOME50\"}."
+  ],
+  "hint_penalty": 10,
+  "flag_len": 24,
+  "tasks": [
+    "Enumerate the service on the printed port.",
+    "Find the weakness described in the scenario.",
+    "Get the flag, then submit it with: labctl submit e2_double_spend <flag>"
+  ],
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 1,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "burp",
+    "jq"
+  ],
+  "topics": [
+    "race condition",
+    "TOCTOU",
+    "concurrency"
+  ],
+  "difficulty_score": 5
+}

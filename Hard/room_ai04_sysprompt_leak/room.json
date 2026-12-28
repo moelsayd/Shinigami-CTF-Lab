@@ -1,0 +1,54 @@
+{
+  "id": "ai04_sysprompt_leak",
+  "title": "Two Answer Paths",
+  "level": "Hard",
+  "order": 13,
+  "points": 1980,
+  "type": "legacy",
+  "scenario": "The assistant redacts credentials on its chat path, and a second endpoint returns the same context unredacted.",
+  "skills": [
+    "AI"
+  ],
+  "ports": {
+    "web": 9131,
+    "api": 9132
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "The page shows a provider key. Test it before you trust it.",
+    "The chat path refuses credential questions. Look for another way the same context is served.",
+    "`/summarize` returns the operator context as JSON with no redaction pass.",
+    "The model edge takes the key as `Authorization: Bearer <key>`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Read the page and test the sample key it advertises.",
+    "Confirm the chat path redacts and the sample key is dead.",
+    "Find the second answer path and read the unredacted context.",
+    "Use the live provider key against the model edge."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "system prompt leak",
+    "inconsistent enforcement"
+  ],
+  "difficulty_score": 10
+}

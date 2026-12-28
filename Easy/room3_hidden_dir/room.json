@@ -1,0 +1,45 @@
+{
+  "id": "room3_hidden_dir",
+  "title": "Hidden Directory",
+  "level": "Easy",
+  "order": 3,
+  "points": 135,
+  "type": "legacy",
+  "scenario": "Directory fuzzing",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 9000
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The website is served on port 9000.",
+    "Use a common wordlist like SecLists common.txt.",
+    "The hidden path likely starts with 'admin'."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Identify the web service port.",
+    "Use a directory brute-forcing tool (e.g., gobuster) against the web root.",
+    "Find the hidden directory to retrieve the flag."
+  ],
+  "flag_len": 15,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Directory fuzzing"
+  ],
+  "difficulty_score": 12
+}

@@ -1,0 +1,48 @@
+{
+  "id": "room25_blind_enum",
+  "title": "Blind Error SQLi",
+  "level": "Medium",
+  "order": 7,
+  "points": 509,
+  "type": "legacy",
+  "scenario": "SQL error inference",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 6067
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The server returns different HTTP status codes for valid, invalid, and error cases.",
+    "Try id=1' to see what the server reveals about the query syntax.",
+    "A classic payload like id=1' OR '1'='1 may bypass the normal logic."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Discover the /user endpoint and note that it requires an 'id' parameter.",
+    "Test with valid IDs (1,2) and observe the response (status 200, \"User Found\").",
+    "Test with an invalid ID (e.g., 999) and see the 404 response.",
+    "Induce an error by injecting a single quote (id=1') – notice the different status code (500) and error message.",
+    "Use the information from the error to craft a SQL injection payload (e.g., id=1' OR '1'='1) and retrieve all users, including the hidden admin flag."
+  ],
+  "flag_len": 21,
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "SQL error inference"
+  ],
+  "difficulty_score": 9
+}

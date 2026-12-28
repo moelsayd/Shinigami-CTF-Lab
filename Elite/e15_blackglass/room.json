@@ -1,0 +1,48 @@
+{
+  "id": "e15_blackglass",
+  "title": "BlackGlass",
+  "level": "Elite",
+  "order": 19,
+  "points": 3850,
+  "type": "legacy",
+  "scenario": "One host, one page, no links. Everything else is behind a name you have to find.",
+  "skills": [
+    "Recon"
+  ],
+  "ports": {
+    "web": 14121
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "The page has a comment with a build date. The surface is still tiny on purpose.",
+    "There is a status endpoint that lists the vhosts the app knows about.",
+    "Send the vhost in the Host header and the key the status page names in X-Admin-Key."
+  ],
+  "tasks": [
+    "Enumerate the single host you were given.",
+    "Find the status endpoint that describes the app.",
+    "Use the vhost it names, and the header it says it wants.",
+    "Read the admin page."
+  ],
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "topics": [
+    "blackbox recon",
+    "vhost discovery",
+    "header auth"
+  ],
+  "difficulty_score": 7
+}

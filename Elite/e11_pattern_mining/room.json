@@ -1,0 +1,53 @@
+{
+  "id": "e11_pattern_mining",
+  "title": "Employee Pattern Mining",
+  "level": "Elite",
+  "order": 12,
+  "points": 3325,
+  "type": "legacy",
+  "scenario": "An org chart, a username convention, and a password list from a 2022 forum dump. Nobody changed anything since.",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "hr": 14081,
+    "sso": 14082
+  },
+  "health": [
+    {
+      "port": "hr"
+    },
+    {
+      "port": "sso"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "The org chart states the username convention. Build the candidate list from it.",
+    "The breach list is small: five passwords. Cross product is 4 x 5.",
+    "The sre account is the one that can reach /admin/flag; it answers with an X-Session header."
+  ],
+  "tasks": [
+    "Read the org chart and the username convention.",
+    "Take the leaked password list.",
+    "Build the small candidate set and test it against the SSO.",
+    "Use the session you get on the admin flag endpoint."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 2
+  },
+  "topics": [
+    "recon",
+    "credential attacks",
+    "pattern analysis"
+  ],
+  "difficulty_score": 6
+}

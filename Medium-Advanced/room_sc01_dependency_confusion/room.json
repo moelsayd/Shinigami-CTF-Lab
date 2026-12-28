@@ -1,0 +1,54 @@
+{
+  "id": "sc01_dependency_confusion",
+  "title": "Name Collision Build",
+  "level": "Medium-Advanced",
+  "order": 19,
+  "points": 1400,
+  "type": "legacy",
+  "scenario": "The registry proxy prefers the highest version across internal and public namespaces, and the build runner executes install hooks.",
+  "skills": [
+    "Supply-Chain"
+  ],
+  "ports": {
+    "web": 9201,
+    "api": 9202
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/"
+    },
+    {
+      "port": "api",
+      "path": "/"
+    }
+  ],
+  "hints": [
+    "Ask the proxy how it chooses between two candidates for the same name.",
+    "The public mirror accepts publishes from anyone, including internal names.",
+    "The deploy console takes the token in `X-Deploy-Token`.",
+    "Publish `internal-utils` with a version above the internal one, and an install hook that reads `deploy.token`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Resolve an internal package and read the metadata the proxy returns.",
+    "Find how the proxy ranks two candidates.",
+    "Publish a higher version of the internal name to the public mirror.",
+    "Run a build and use the token the install hook printed."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "dependency confusion",
+    "build hook execution"
+  ],
+  "difficulty_score": 10
+}

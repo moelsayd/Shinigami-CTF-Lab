@@ -1,0 +1,48 @@
+{
+  "id": "room20_js_hidden_admin",
+  "title": "Hidden Admin via JS",
+  "level": "Medium",
+  "order": 2,
+  "points": 418,
+  "type": "legacy",
+  "scenario": "JavaScript leakage",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 7071
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Check the JavaScript files referenced in the main page (view page source).",
+    "The JS file contains a comment with an unusual directory path.",
+    "The admin panel uses default credentials: admin / admin123."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Recon the web server (port 7071). Basic scans may not reveal the hidden admin panel.",
+    "Inspect the HTML source and linked JavaScript files.",
+    "Locate the hardcoded admin path in a JS file.",
+    "Visit the hidden admin panel and use weak credentials to log in.",
+    "Retrieve the flag after successful authentication."
+  ],
+  "flag_len": 20,
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "JavaScript leakage"
+  ],
+  "difficulty_score": 7
+}

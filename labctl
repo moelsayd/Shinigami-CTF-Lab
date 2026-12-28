@@ -1,0 +1,1151 @@
+#!/usr/bin/env python3
+"""
+labctl - Shinigami Offensive Labs engine (v2)
+
+One entry point for every room: start/stop, per-install flags, dynamic ports,
+hints that cost points, progress, writeups.
+
+Design rules (on purpose):
+  * stdlib only - it has to run in Termux on a phone with no build tools
+  * every room runs from a private copy under ~/.shinigami-labs/runtime, so the
+    repository is never modified and no real flag is ever shipped in it
+  * flags are derived from a per-install key and are byte-for-byte the same
+    length as the old ones, so they can replace them inside databases and
+    archives as well as plain files
+"""
+import argparse
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import sqlite3
+import shutil
+import signal
+import socket
+import pty
+import select
+import subprocess
+import sys
+import time
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import URLError
+from urllib.request import urlopen
+
+VERSION = "2.7"
+REPO = Path(__file__).resolve().parent
+BASE = Path(os.environ.get("LABS_HOME") or (Path.home() / ".shinigami-labs"))
+RUNTIME = BASE / "runtime"
+LOGS = BASE / "logs"
+KEY_F = BASE / "install.key"
+STATE_F = BASE / "state.json"
+PROGRESS_F = BASE / "progress.json"
+
+LEVEL_ORDER = ["Easy", "Medium", "Medium-Advanced", "Hard", "Elite"]
+SIDE_LEVELS = []
+ALL_LEVELS = LEVEL_ORDER + SIDE_LEVELS
+
+IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "*.pid", "server.log",
+                                "room.json", "WRITEUP.md", ".git", "node_modules")
+
+
+# --------------------------------------------------------------- presentation
+def c(code, text):
+    if not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
+        return text
+    return "\033[%sm%s\033[0m" % (code, text)
+
+
+def bold(t): return c("1", t)
+def dim(t): return c("2", t)
+def green(t): return c("1;32", t)
+def yellow(t): return c("1;33", t)
+def red(t): return c("1;31", t)
+def purple(t): return c("38;5;99", t)
+
+
+def header(title, sub=""):
+    print()
+    print(purple("=" * 58))
+    print("  " + bold(title))
+    if sub:
+        print("  " + dim(sub))
+    print(purple("=" * 58))
+
+
+def wrap(text, width=72):
+    lines, line = [], ""
+    for word in text.split():
+        if len(line) + len(word) + 1 > width:
+            lines.append(line)
+            line = word
+        else:
+            line = (line + " " + word).strip()
+    if line:
+        lines.append(line)
+    return "\n".join("  " + l for l in lines)
+
+
+# ---------------------------------------------------------------------- files
+def ensure_base():
+    for d in (BASE, RUNTIME, LOGS):
+        d.mkdir(parents=True, exist_ok=True)
+
+
+def install_key():
+    ensure_base()
+    if not KEY_F.exists():
+        KEY_F.write_text(secrets.token_hex(32))
+        try:
+            os.chmod(KEY_F, 0o600)
+        except OSError:
+            pass
+    return bytes.fromhex(KEY_F.read_text().strip())
+
+
+def read_json(path, default):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, data):
+    ensure_base()
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, sort_keys=True))
+    tmp.replace(path)
+
+
+PROGRESS_SIG = "signature"
+
+
+def _progress_mac(payload):
+    import hmac as _hmac
+    body = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    return _hmac.new(install_key(), b"progress:" + body, hashlib.sha256).hexdigest()
+
+
+def progress():
+    """Progress is signed with the install key: a hand-edited file is refused."""
+    raw = read_json(PROGRESS_F, None)
+    if raw is None:
+        return {"rooms": {}, "version": 3}
+    if not isinstance(raw, dict) or PROGRESS_SIG not in raw:
+        raise SystemExit(red("progress.json is not signed by this install.")
+                         + "\n  A hand-edited progress file is refused.\n"
+                         + "  Delete " + str(PROGRESS_F) + " to start a clean ladder.")
+    payload = {k: v for k, v in raw.items() if k != PROGRESS_SIG}
+    if not hmac_compare(_progress_mac(payload), raw[PROGRESS_SIG]):
+        raise SystemExit(red("progress.json signature does not match this install.")
+                         + "\n  It was edited by hand or copied from another install.\n"
+                         + "  Delete " + str(PROGRESS_F) + " to start a clean ladder.")
+    payload.setdefault("rooms", {})
+    payload.setdefault("version", 3)
+    return payload
+
+
+def hmac_compare(a, b):
+    import hmac as _hmac
+    return _hmac.compare_digest(str(a), str(b))
+
+
+def save_progress(data):
+    payload = {k: v for k, v in data.items() if k != PROGRESS_SIG}
+    payload["version"] = 3
+    payload[PROGRESS_SIG] = _progress_mac(payload)
+    write_json(PROGRESS_F, payload)
+
+
+def load_state():
+    return read_json(STATE_F, {})
+
+
+def save_state(state):
+    write_json(STATE_F, state)
+
+
+# ---------------------------------------------------------------------- rooms
+def level_index(level):
+    if level in LEVEL_ORDER:
+        return LEVEL_ORDER.index(level)
+    if level in SIDE_LEVELS:
+        return 50 + SIDE_LEVELS.index(level)
+    return 99
+
+
+def load_rooms():
+    rooms = []
+    for mf in REPO.glob("**/room.json"):
+        if RUNTIME in mf.parents:
+            continue
+        try:
+            data = json.loads(mf.read_text())
+        except ValueError as exc:
+            raise SystemExit("bad manifest %s: %s" % (mf, exc))
+        data.setdefault("id", mf.parent.name)
+        parent_level = mf.parent.parent.name
+        data.setdefault("level", parent_level if parent_level != "labs" else "Elite")
+        if "order" not in data:
+            m = re.match(r"room(\d+)", data["id"])
+            data["order"] = int(m.group(1)) if m else 999
+        data.setdefault("type", "legacy")
+        data.setdefault("points", 100)
+        data.setdefault("hints", [])
+        data.setdefault("hint_penalty", 10)
+        data.setdefault("ports", {})
+        data.setdefault("health", [])
+        data.setdefault("title", data["id"])
+        data["dir"] = mf.parent
+        rooms.append(data)
+    rooms.sort(key=lambda r: (level_index(r["level"]), r["order"], r["id"]))
+    return rooms
+
+
+def get_room(room_id):
+    rooms = load_rooms()
+    for r in rooms:
+        if r["id"] == room_id:
+            return r
+    matches = [r for r in rooms if r["id"].startswith(room_id) or r["id"].endswith(room_id)]
+    if len(matches) == 1:
+        return matches[0]
+    raise SystemExit("unknown room: %s (try: labctl rooms)" % room_id)
+
+
+def rooms_in(level):
+    return [r for r in load_rooms() if r["level"] == level]
+
+
+def flag_for(room):
+    inner = int(room.get("flag_len", 0)) - len("THM{}")
+    if inner < 8:
+        inner = 8
+    digest = hmac.new(install_key(), ("flag:" + room["id"]).encode(), hashlib.sha256).hexdigest()
+    while len(digest) < inner:
+        digest += hmac.new(install_key(), digest.encode(), hashlib.sha256).hexdigest()
+    return "THM{" + digest[:inner] + "}"
+
+
+# ------------------------------------------------------------------- progress
+def solved(room_id):
+    return bool(progress()["rooms"].get(room_id, {}).get("points"))
+
+
+def level_complete(level):
+    rooms = rooms_in(level)
+    return bool(rooms) and all(solved(r["id"]) for r in rooms)
+
+
+def room_unlocked(room):
+    """One rule everywhere: a room opens when every earlier room in its level is
+    solved, and its level is open. A hidden room opens only when every visible
+    room in the whole ladder is solved."""
+    if os.environ.get("LABS_NO_GATE") == "1" or progress().get("ungated"):
+        return True
+    if room.get("hidden"):
+        visible = [r for r in load_rooms() if not r.get("hidden")]
+        return bool(visible) and all(solved(r["id"]) for r in visible)
+    if not level_unlocked(room["level"]):
+        return False
+    for r in rooms_in(room["level"]):
+        if r["order"] < room["order"] and not solved(r["id"]):
+            return False
+    return True
+
+
+def level_unlocked(level):
+    """A level opens when the previous level in the one official order is complete
+    (every room solved, the exam included). The first level is always open."""
+    if os.environ.get("LABS_NO_GATE") == "1" or progress().get("ungated"):
+        return True
+    if level not in ALL_LEVELS:
+        return True
+    idx = ALL_LEVELS.index(level)
+    if idx == 0:
+        return True
+    prev = ALL_LEVELS[idx - 1]
+    if not rooms_in(prev):
+        return True
+    return level_complete(prev)
+
+
+def hint_record(room_id):
+    rec = progress()["rooms"].setdefault(room_id, {})
+    rec.setdefault("hints", 0)
+    rec.setdefault("attempts", 0)
+    return rec
+
+
+def points_for(room):
+    rec = progress()["rooms"].get(room["id"], {})
+    base = int(room["points"])
+    used = int(rec.get("hints", 0))
+    penalty = int(base * float(room.get("hint_penalty", 10)) / 100.0) * used
+    return max(base // 5, base - penalty)
+
+
+# -------------------------------------------------------------------- runtime
+def allocate_ports(room):
+    ports, used = {}, set()
+    for key in room.get("ports", {}):
+        port = None
+        for _ in range(80):
+            sock = socket.socket()
+            try:
+                sock.bind(("127.0.0.1", 0))
+                port = sock.getsockname()[1]
+            finally:
+                sock.close()
+            if port not in used:
+                break
+        ports[key] = port
+        used.add(port)
+    return ports
+
+
+def env_for(room, ports, runtime_dir):
+    env = dict(os.environ)
+    # the flag never enters a service environment: a shell in the room would
+    # read os.environ["LAB_FLAG"] and skip the whole chain. Services get the
+    # per-install value rendered into their own files instead.
+    env.pop("LAB_FLAG", None)
+    env["LAB_ROOM_ID"] = room["id"]
+    env["LAB_ROOM_DIR"] = str(runtime_dir)
+    env["LAB_HOME"] = str(BASE)
+    for key, value in ports.items():
+        env["LAB_PORT_" + re.sub(r"\W", "_", key).upper()] = str(value)
+    return env
+
+
+def reflag_zip(path, old, new):
+    try:
+        with zipfile.ZipFile(path) as zf:
+            members = [(info, zf.read(info.filename)) for info in zf.infolist()]
+    except (zipfile.BadZipFile, OSError):
+        return False
+    if not any(old in data for _, data in members):
+        return False
+    with zipfile.ZipFile(path, "w") as zf:
+        for info, data in members:
+            entry = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+            entry.compress_type = info.compress_type
+            entry.external_attr = info.external_attr
+            zf.writestr(entry, data.replace(old, new))
+    return True
+
+
+def reflag_tree(root, room):
+    """Swap the shipped flag for this install's flag, everywhere it appears."""
+    old = room.get("legacy_flag")
+    if not old:
+        return [], []
+    new = flag_for(room)
+    ob, nb = old.encode(), new.encode()
+    if len(ob) != len(nb):
+        raise SystemExit("flag length mismatch for %s (%d vs %d)" % (room["id"], len(ob), len(nb)))
+    touched = []
+    for path in sorted(root.rglob("*")):
+        if not path.is_file() or path.stat().st_size > 8_000_000:
+            continue
+        if path.suffix.lower() in (".zip", ".apk", ".jar", ".whl"):
+            if reflag_zip(path, ob, nb):
+                touched.append(str(path.relative_to(root)))
+            continue
+        data = path.read_bytes()
+        if ob in data:
+            path.write_bytes(data.replace(ob, nb))
+            touched.append(str(path.relative_to(root)))
+    leftovers = []
+    for path in root.rglob("*"):
+        if not path.is_file() or path.suffix.lower() in (".zip", ".apk"):
+            continue
+        if path.stat().st_size <= 8_000_000 and ob in path.read_bytes():
+            leftovers.append(str(path.relative_to(root)))
+    return touched, leftovers
+
+
+def seed_databases(root, flag):
+    """Put this install's flag into any sqlite db that ships a ROTATE-ME placeholder."""
+    seeded = []
+    for path in sorted(root.rglob("*.db")):
+        try:
+            conn = sqlite3.connect(str(path))
+            tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+            changed = 0
+            for table in tables:
+                cols = [r[1] for r in conn.execute("PRAGMA table_info(%s)" % table)]
+                for col in cols:
+                    cur = conn.execute("UPDATE %s SET %s = ? WHERE %s = 'ROTATE-ME'" % (table, col, col), (flag,))
+                    changed += cur.rowcount
+            conn.commit()
+            conn.close()
+            if changed:
+                seeded.append(path.name)
+        except sqlite3.Error:
+            continue
+    return seeded
+
+
+def render_tree(root, room, ports, flag):
+    """Fill @@FLAG@@ / @@PORT_x@@ tokens and move legacy ports to the new ones."""
+    port_map = room.get("ports", {})
+    for path in sorted(root.rglob("*")):
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        original = text
+        text = text.replace("@@FLAG@@", flag).replace("@@ROOM@@", room["id"])
+        for key, port in ports.items():
+            text = text.replace("@@PORT_%s@@" % re.sub(r"\W", "_", key).upper(), str(port))
+        for key, old_port in port_map.items():
+            if not old_port:  # native rooms declare 0 = "pick one"
+                continue
+            try:
+                text = re.sub(r"(?<!\d)%s(?!\d)" % int(old_port), str(ports.get(key, old_port)), text)
+            except (TypeError, ValueError):
+                continue
+        if text != original:
+            path.write_text(text)
+
+
+def prepare(room, ports):
+    ensure_base()
+    runtime_dir = RUNTIME / room["id"]
+    if runtime_dir.exists():
+        shutil.rmtree(runtime_dir)
+    shutil.copytree(room["dir"], runtime_dir, ignore=IGNORE)
+    report = {"reflagged": [], "leftovers": []}
+    if room.get("legacy_flag"):
+        touched, leftovers = reflag_tree(runtime_dir, room)
+        report["reflagged"], report["leftovers"] = touched, leftovers
+    render_tree(runtime_dir, room, ports, flag_for(room))
+    report["dbs"] = seed_databases(runtime_dir, flag_for(room))
+    setup = runtime_dir / room.get("setup", "setup.sh")
+    if setup.exists():
+        subprocess.run(["bash", setup.name], cwd=str(runtime_dir),
+                       env=env_for(room, ports, runtime_dir),
+                       capture_output=True, text=True, timeout=90)
+    return runtime_dir, report
+
+
+# --------------------------------------------------------------------- health
+def port_open(port, timeout=0.6):
+    with socket.socket() as sock:
+        sock.settimeout(timeout)
+        return sock.connect_ex(("127.0.0.1", int(port))) == 0
+
+
+def http_ok(port, path):
+    try:
+        with urlopen("http://127.0.0.1:%d%s" % (int(port), path), timeout=3) as resp:
+            return 200 <= resp.status < 500
+    except (URLError, OSError, ValueError):
+        return False
+
+
+def health_checks(room):
+    return room.get("health") or [{"port": k, "tcp": True} for k in room.get("ports", {})]
+
+
+def wait_health(room, ports, timeout=30):
+    checks = health_checks(room)
+    deadline = time.time() + timeout
+    detail = []
+    while time.time() < deadline:
+        ok = True
+        detail = []
+        for check in checks:
+            key = check.get("port")
+            port = ports.get(key, key) if isinstance(key, str) else key
+            good = http_ok(port, check["path"]) if check.get("path") else port_open(port)
+            detail.append("%s:%s %s" % (key, port, green("up") if good else red("down")))
+            ok = ok and good
+        if ok:
+            return True, ", ".join(detail)
+        time.sleep(0.7)
+    return False, ", ".join(detail)
+
+
+# ------------------------------------------------------------------ lifecycle
+def stop(room_id=None, quiet=False):
+    state = load_state()
+    if not state:
+        return False
+    if room_id and state.get("room") != room_id:
+        return False
+    runtime_dir = RUNTIME / state.get("room", "")
+    if state.get("type") == "legacy" and (runtime_dir / "stop.sh").exists():
+        subprocess.run(["bash", "stop.sh"], cwd=str(runtime_dir),
+                       capture_output=True, text=True, timeout=45)
+    for pid in state.get("pids", []):
+        try:
+            os.killpg(pid, signal.SIGTERM)
+        except OSError:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
+    time.sleep(0.5)
+    for pid in state.get("pids", []):
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except OSError:
+            pass
+    still = [k for k, p in state.get("ports", {}).items() if port_open(p, 0.3)]
+    STATE_F.unlink(missing_ok=True)
+    if not quiet:
+        print(green("stopped ") + state.get("room", "?"))
+        if still:
+            print(yellow("warning: port(s) still open: %s" % ", ".join(still)))
+    return True
+
+
+
+def _listening_pids(port):
+    """PIDs holding a listening socket on this port (stdlib only, no lsof)."""
+    inodes = set()
+    for table in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            lines = Path(table).read_text().splitlines()[1:]
+        except OSError:
+            continue
+        for line in lines:
+            parts = line.split()
+            if len(parts) < 10:
+                continue
+            try:
+                local_port = int(parts[1].split(":")[1], 16)
+            except (IndexError, ValueError):
+                continue
+            if local_port == int(port) and parts[3] == "0A":
+                inodes.add(parts[9])
+    if not inodes:
+        return []
+    pids = []
+    for entry in Path("/proc").iterdir() if Path("/proc").exists() else []:
+        if not entry.name.isdigit() or int(entry.name) == os.getpid():
+            continue
+        try:
+            fds = list((entry / "fd").iterdir())
+        except OSError:
+            continue
+        for fd in fds:
+            try:
+                link = os.readlink(str(fd))
+            except OSError:
+                continue
+            if link.startswith("socket:[") and link[8:-1] in inodes:
+                pids.append(int(entry.name))
+                break
+    return pids
+
+
+def free_ports(ports):
+    """A recycled port can still be held by a room started minutes ago: clear it."""
+    for port in ports.values():
+        pids = _listening_pids(port)
+        for pid in pids:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
+        if pids:
+            for _ in range(20):
+                time.sleep(0.1)
+                if not _listening_pids(port):
+                    break
+            for pid in _listening_pids(port):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except OSError:
+                    pass
+
+
+def start(room_id, quiet=False):
+    room = get_room(room_id)
+    if not room_unlocked(room) and not quiet:
+        print(red("locked: ") + "finish the earlier rooms in %s first" % room["level"])
+        return False
+    stop(quiet=True)
+    ports = allocate_ports(room)
+    free_ports(ports)
+    runtime_dir, report = prepare(room, ports)
+    # a stale copy of this room may still hold its old port and its old code
+    try:
+        kill_room_processes(runtime_dir)
+    except Exception:
+        pass
+    env = env_for(room, ports, runtime_dir)
+    pids = []
+    output = ""
+    if room["type"] == "native":
+        for svc in room.get("services", []):
+            log = open(LOGS / ("%s.%s.log" % (room["id"], svc["name"])), "ab")
+            proc = subprocess.Popen(svc["cmd"], cwd=str(runtime_dir), env=env,
+                                    stdout=log, stderr=subprocess.STDOUT,
+                                    start_new_session=True)
+            pids.append(proc.pid)
+    else:
+        logpath = LOGS / ("%s.start.log" % room["id"])
+        try:
+            with open(logpath, "ab") as logf:
+                proc = subprocess.run(["bash", room.get("start", "start.sh")], cwd=str(runtime_dir),
+                                      env=env, stdout=logf, stderr=subprocess.STDOUT, timeout=120)
+            output = logpath.read_text(errors="ignore")[-4000:]
+            rc = proc.returncode
+        except subprocess.TimeoutExpired:
+            output, rc = "start script timed out after 120s", 1
+        if rc != 0:
+            if not quiet:
+                print(output.strip())
+                print(red("start failed (exit %d)" % rc))
+            return False
+    ok, detail = wait_health(room, ports)
+    if not ok:
+        if not quiet:
+            print(output.strip())
+            print(red("services did not come up: ") + detail)
+        stop(quiet=True)
+        return False
+    save_state({
+        "room": room["id"],
+        "type": room["type"],
+        "ports": ports,
+        "pids": pids,
+        "runtime": str(runtime_dir),
+        "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    })
+    if not quiet:
+        if output.strip():
+            print(output.strip())
+        print(green("running: ") + room["id"] + "  " + detail)
+        if report.get("leftovers"):
+            print(yellow("note: old flag still present in: ") + ", ".join(report["leftovers"]))
+    return True
+
+
+def status():
+    state = load_state()
+    if not state:
+        print(dim("no room running"))
+        return 0
+    room = get_room(state["room"])
+    ok, detail = wait_health(room, state["ports"], timeout=2)
+    print(bold(state["room"]) + " - " + room["title"])
+    print("  ports : " + ", ".join("%s=%s" % (k, v) for k, v in state["ports"].items()))
+    print("  since : " + state.get("started_at", "?"))
+    print("  health: " + ((green("ok ") + detail) if ok else (red("degraded ") + detail)))
+    return 0
+
+
+# ----------------------------------------------------------------------- hints
+def show_hints(room, take=False):
+    hints = room.get("hints") or []
+    if not hints:
+        print(dim("this room has no hints - read the tasks and enumerate"))
+        return
+    rec = hint_record(room["id"])
+    used = int(rec.get("hints", 0))
+    if take:
+        if used >= len(hints):
+            print(yellow("all hints already used"))
+        else:
+            rec["hints"] = used + 1
+            data = progress()
+            data["rooms"][room["id"]] = rec
+            save_progress(data)
+            used += 1
+            print(yellow("hint %d/%d " % (used, len(hints))) +
+                  "(room now worth %d of %d points)" % (points_for(room), int(room["points"])))
+            print("  " + hints[used - 1])
+    for i, text in enumerate(hints, 1):
+        if i <= used:
+            print("  %d. %s" % (i, text))
+        else:
+            cost = int(int(room["points"]) * float(room.get("hint_penalty", 10)) / 100)
+            print("  %d. " % i + dim("(locked - costs %d points)" % cost))
+    if used < len(hints):
+        print(dim("\nnext: labctl hint %s" % room["id"]))
+
+
+def submit(room_id, value):
+    room = get_room(room_id)
+    rec = hint_record(room_id)
+    rec["attempts"] = int(rec.get("attempts", 0)) + 1
+    data = progress()
+    data["rooms"][room_id] = rec
+    if value.strip() == flag_for(room):
+        if rec.get("points"):
+            print(yellow("already solved - points already counted"))
+            return 0
+        rec["points"] = points_for(room)
+        rec["completed_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        data["rooms"][room_id] = rec
+        save_progress(data)
+        print(green("correct ") + "+%d points (base %d, hints used %d)" %
+              (rec["points"], int(room["points"]), int(rec.get("hints", 0))))
+        nxt = [r for r in rooms_in(room["level"]) if r["order"] > room["order"]]
+        if nxt:
+            print("next in %s: %s" % (room["level"], nxt[0]["id"]))
+        if level_complete(room["level"]):
+            idx = level_index(room["level"])
+            if idx + 1 < len(LEVEL_ORDER):
+                print(green("unlocked: %s" % LEVEL_ORDER[idx + 1]))
+        return 0
+    save_progress(data)
+    print(red("wrong flag") + " - attempt %d recorded" % rec["attempts"])
+    return 1
+
+
+def finale():
+    """Open the hidden finale: only for a complete, signed ladder."""
+    import importlib.util
+    if not (REPO / "tools" / "finale.py").exists():
+        print(dim("finale: the finale message is not part of this public build."))
+        return 2
+    rooms = load_rooms()
+    visible = [r for r in rooms if not r.get("hidden")]
+    hidden = [r for r in rooms if r.get("hidden")]
+    solved_ids = {rid for rid, rec in progress()["rooms"].items() if rec.get("points")}
+    missing = [r["id"] for r in visible if r["id"] not in solved_ids]
+    exam_done = all(r["id"] in solved_ids for r in hidden)
+    if missing or not exam_done:
+        print(red("finale locked.") + " %d of %d labs left." % (len(missing), len(visible)))
+        print("  hidden exam: " + (green("solved") if exam_done else yellow("not solved")))
+        print(dim("  nothing about the message is printed before the ladder is complete"))
+        return 2
+    spec = importlib.util.spec_from_file_location("finale", str(REPO / "tools" / "finale.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    exam_flag = flag_for(hidden[0])
+    frag_root = BASE / "finale"
+    mod.materialise(install_key(), exam_flag, frag_root)
+    text = mod.collect(install_key(), exam_flag, frag_root)
+    print()
+    print(purple("=" * 58))
+    print(text)
+    print(purple("=" * 58))
+    return 0
+
+
+# ---------------------------------------------------------------------- views
+def score_report():
+    data = progress()
+    total = 0
+    header("Scoreboard", "points drop when you use hints")
+    for level in ALL_LEVELS:
+        rooms = rooms_in(level)
+        if not rooms:
+            continue
+        done = [r for r in rooms if solved(r["id"])]
+        pts = sum(int(data["rooms"].get(r["id"], {}).get("points", 0)) for r in rooms)
+        total += pts
+        print("  %-22s %-8s %5d pts" % (level, "%d/%d" % (len(done), len(rooms)), pts))
+    print("  " + dim("-" * 46))
+    print("  %-22s %-8s %5d pts" % ("total", "", total))
+    if total == 0:
+        print("  " + dim("nothing solved yet"))
+    print("  " + dim("Shinigami Offensive Labs v%s" % VERSION))
+    return 0
+
+
+def rooms_table(level=None, as_json=False):
+    data = progress()
+    rooms = load_rooms()
+    if level:
+        rooms = [r for r in rooms if r["level"].lower() == level.lower()]
+    if as_json:
+        out = []
+        for r in rooms:
+            out.append({"id": r["id"], "title": r["title"], "level": r["level"],
+                        "order": r["order"], "points": r["points"], "type": r["type"],
+                        "solved": solved(r["id"]), "unlocked": room_unlocked(r)})
+        print(json.dumps(out, indent=2))
+        return 0
+    current = None
+    for room in rooms:
+        if room["level"] != current:
+            current = room["level"]
+            print()
+            print(bold(current) + ("" if level_unlocked(current) else red("  (locked)")))
+        rec = data["rooms"].get(room["id"], {})
+        mark = green("[x]") if rec.get("points") else ("[ ]" if room_unlocked(room) else red("[L]"))
+        print("  %s %-42s %-6s %s" % (mark, room["id"], str(int(room["points"])),
+                                      dim(room["title"][:38])))
+    print()
+    print(dim("labctl info <room>   labctl start <room>   labctl hint <room>"))
+    return 0
+
+
+def room_info(room_id):
+    room = get_room(room_id)
+    state = load_state()
+    rec = progress()["rooms"].get(room["id"], {})
+    header(room["title"], "%s  |  %s  |  %d points" % (room["level"], room["id"], int(room["points"])))
+    if room.get("scenario"):
+        print(wrap(room["scenario"]))
+        print()
+    if room.get("skills"):
+        print(dim("skills: ") + ", ".join(room["skills"]))
+    print(dim("worth now: %d points" % points_for(room)))
+    if rec.get("points"):
+        print(green("solved"))
+    tasks = room.get("tasks") or []
+    if tasks:
+        print()
+        print(bold("Tasks"))
+        for i, t in enumerate(tasks, 1):
+            print("  %d. %s" % (i, t))
+    if room.get("ports"):
+        live = state.get("ports", {}) if state.get("room") == room["id"] else {}
+        print()
+        print(bold("Services"))
+        for key in room["ports"]:
+            print("  %-8s 127.0.0.1:%s" % (key, live.get(key, dim("not running"))))
+    if room.get("writeup"):
+        print()
+        print(dim("writeup: ") + "labctl writeup " + room["id"])
+    print()
+    return 0
+
+
+def writeup(room_id):
+    room = get_room(room_id)
+    name = room.get("writeup")
+    if not name:
+        print(dim("no writeup for this room yet"))
+        return 1
+    path = room["dir"] / name
+    if not path.exists():
+        print(red("writeup missing: %s" % path))
+        return 1
+    print(path.read_text())
+    return 0
+
+
+
+def check_pty():
+    """Really fork a pty and write/read through it, because that is what the
+    real-shell rooms do and it is the part that differs on Android."""
+    try:
+        pid, fd = pty.fork()
+    except Exception as exc:
+        return False, str(exc)
+    if pid == 0:
+        try:
+            os.execv("/bin/sh", ["sh", "-c", "echo labctl-pty-ok"])
+        finally:
+            os._exit(1)
+    try:
+        data = b""
+        deadline = time.time() + 5
+        while time.time() < deadline and b"labctl-pty-ok" not in data:
+            r, _, _ = select.select([fd], [], [], 0.5)
+            if r:
+                chunk = os.read(fd, 1024)
+                if not chunk:
+                    break
+                data += chunk
+        os.close(fd)
+        os.waitpid(pid, 0)
+        return (b"labctl-pty-ok" in data), ("" if b"labctl-pty-ok" in data else "no output from the probe")
+    except Exception as exc:
+        return False, str(exc)
+
+
+def kill_room_processes(runtime_dir):
+    """Fallback for machines without pkill: kill anything running from this room copy."""
+    killed = []
+    needle = str(runtime_dir)
+    for entry in Path("/proc").iterdir() if Path("/proc").exists() else []:
+        if not entry.name.isdigit():
+            continue
+        try:
+            cmdline = (entry / "cmdline").read_bytes().replace(b"\x00", b" ").decode("utf-8", "replace")
+        except Exception:
+            continue
+        try:
+            cwd = os.readlink("/proc/%s/cwd" % entry.name)
+        except OSError:
+            cwd = ""
+        if int(entry.name) == os.getpid():
+            continue
+        # legacy services run as `python3 <script> <port>` with the room copy as cwd,
+        # so the path is often not in the cmdline - the cwd is the reliable match
+        if needle in cmdline or cwd == needle:
+            try:
+                os.kill(int(entry.name), 15)
+                killed.append(int(entry.name))
+            except Exception:
+                pass
+    return killed
+
+def doctor():
+    header("Doctor", "what this machine can and cannot run")
+    problems = []
+    print(bold("runtime"))
+    print("  python  : " + sys.version.split()[0])
+    if sys.version_info < (3, 8):
+        problems.append("python 3.8+ required")
+    print("  home    : " + str(BASE))
+    if KEY_F.exists():
+        mode = oct(KEY_F.stat().st_mode & 0o777)
+        print("  key     : ok (%s)" % mode)
+        if mode != "0o600":
+            problems.append("install key permissions are %s (want 600)" % mode)
+    else:
+        print("  key     : " + yellow("not created yet (first start creates it)"))
+    free = shutil.disk_usage(str(BASE if BASE.exists() else REPO)).free / (1024 * 1024)
+    print("  disk    : %.0f MB free" % free)
+    if free < 50:
+        problems.append("less than 50 MB free")
+    pty_ok, pty_detail = check_pty()
+    print("  pty     : " + (green("ok") if pty_ok else red("not working - the real-shell rooms cannot start")))
+    if not pty_ok:
+        problems.append("pty.fork() does not work here (%s)" % pty_detail)
+    has_pkill = shutil.which("pkill") is not None
+    print("  pkill   : " + (green("ok") if has_pkill else yellow("missing - falling back to pid files and /proc")))
+    print(bold("\ntools (optional - only some rooms want them)"))
+    missing = []
+    for tool in ("curl", "nc", "sqlite3", "unzip", "openssl", "nmap", "gobuster", "strings"):
+        found = shutil.which(tool)
+        if not found:
+            missing.append(tool)
+        print("  %-9s %s" % (tool, found or dim("missing")))
+    print(bold("\nenvironment"))
+    print("  python %s · pty %s · pkill %s · %.0f MB free · missing tools: %s" % (
+        sys.version.split()[0], "ok" if pty_ok else "broken", "ok" if has_pkill else "fallback",
+        free, ", ".join(missing) if missing else "none"))
+    print(bold("\nrooms"))
+    rooms = load_rooms()
+    for room in rooms:
+        if room["type"] == "legacy":
+            if shutil.which("pkill") is None:
+                try:
+                    kill_room_processes(room["dir"])
+                except Exception:
+                    pass
+            start_script = room["dir"] / room.get("start", "start.sh")
+            if not start_script.exists() or start_script.stat().st_size == 0:
+                problems.append("%s: empty start.sh" % room["id"])
+            if not (room["dir"] / room.get("stop", "stop.sh")).exists():
+                problems.append("%s: no stop.sh" % room["id"])
+        if not room.get("ports"):
+            problems.append("%s: no ports declared" % room["id"])
+    print("  %d rooms in %d levels" % (len(rooms), len({r["level"] for r in rooms})))
+    for item in problems:
+        print("  " + red("! ") + item)
+    print(bold("\nresult"))
+    if problems:
+        print(red("  %d problem(s)" % len(problems)))
+        return 1
+    print(green("  all good"))
+    return 0
+
+
+# ----------------------------------------------------------------------- menu
+def ask(prompt):
+    try:
+        return input(prompt)
+    except EOFError:
+        raise SystemExit(0)
+
+
+def menu():
+    while True:
+        header("Shinigami Offensive Labs v%s" % VERSION,
+               "install key: %s" % (str(KEY_F) if KEY_F.exists() else "created on first start"))
+        for i, level in enumerate(ALL_LEVELS, 1):
+            rooms = rooms_in(level)
+            if not rooms:
+                continue
+            done = sum(1 for r in rooms if solved(r["id"]))
+            lock = "" if level_unlocked(level) else red(" locked")
+            print("  %d) %-22s %d/%d%s" % (i, level, done, len(rooms), lock))
+        print()
+        print("  s) scoreboard")
+        print("  d) doctor")
+        print("  q) quit")
+        choice = ask("choose: ").strip().lower()
+        if choice in ("q", "quit", "exit"):
+            return 0
+        if choice == "s":
+            score_report()
+            ask("enter to continue")
+        elif choice == "d":
+            doctor()
+            ask("enter to continue")
+        elif choice.isdigit() and 1 <= int(choice) <= len(ALL_LEVELS):
+            level_menu(ALL_LEVELS[int(choice) - 1])
+
+
+def level_menu(level):
+    if not level_unlocked(level):
+        print(red("level locked: finish %s first" % LEVEL_ORDER[level_index(level) - 1]))
+        ask("enter to continue")
+        return
+    rooms = rooms_in(level)
+    while True:
+        header("%s level" % level, "%d rooms" % len(rooms))
+        for i, room in enumerate(rooms, 1):
+            rec = progress()["rooms"].get(room["id"], {})
+            mark = green("[x]") if rec.get("points") else ("[ ]" if room_unlocked(room) else red("[L]"))
+            print("  %2d) %s %-40s %4d pts" % (i, mark, room["id"], int(room["points"])))
+        print()
+        print("  b) back")
+        choice = ask("room: ").strip().lower()
+        if choice in ("b", "back", ""):
+            return
+        if choice.isdigit() and 1 <= int(choice) <= len(rooms):
+            room_screen(rooms[int(choice) - 1])
+
+
+def room_screen(room):
+    while True:
+        room_info(room["id"])
+        running = load_state().get("room") == room["id"]
+        print(bold("Actions"))
+        print("  1) " + ("restart target" if running else "start target"))
+        print("  2) show hints")
+        print("  3) take next hint")
+        print("  4) submit flag")
+        print("  5) " + ("stop target" if running else "status"))
+        print("  6) writeup")
+        print("  b) back")
+        choice = ask("action: ").strip().lower()
+        if choice in ("b", "back", ""):
+            if running:
+                stop()
+            return
+        if choice == "1":
+            start(room["id"])
+            ask("enter to continue")
+        elif choice == "2":
+            show_hints(room)
+            ask("enter to continue")
+        elif choice == "3":
+            show_hints(room, take=True)
+            ask("enter to continue")
+        elif choice == "4":
+            value = ask("flag: ").strip()
+            if value:
+                submit(room["id"], value)
+            ask("enter to continue")
+        elif choice == "5":
+            stop() if running else status()
+            ask("enter to continue")
+        elif choice == "6":
+            writeup(room["id"])
+            ask("enter to continue")
+
+
+# ----------------------------------------------------------------------- main
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="labctl", description="Shinigami Offensive Labs engine")
+    parser.add_argument("--version", action="version", version=VERSION)
+    sub = parser.add_subparsers(dest="cmd")
+    sub.add_parser("menu")
+    sub.add_parser("levels")
+    p = sub.add_parser("rooms")
+    p.add_argument("level", nargs="?")
+    p.add_argument("--json", action="store_true")
+    for name in ("info", "start", "restart", "hint", "hints", "writeup"):
+        p = sub.add_parser(name)
+        p.add_argument("room")
+    p = sub.add_parser("stop")
+    p.add_argument("room", nargs="?")
+    sub.add_parser("status")
+    sub.add_parser("finale", help="open the hidden finale message (complete ladder only)")
+    p = sub.add_parser("submit")
+    p.add_argument("room")
+    p.add_argument("flag")
+    sub.add_parser("score")
+    sub.add_parser("doctor")
+    p = sub.add_parser("reset")
+    p.add_argument("--room")
+    p.add_argument("--yes", action="store_true")
+    p = sub.add_parser("ungate")
+    p.add_argument("--off", action="store_true")
+
+    args = parser.parse_args(argv)
+    if not args.cmd or args.cmd == "menu":
+        return menu()
+    if args.cmd == "levels":
+        for level in ALL_LEVELS:
+            rooms = rooms_in(level)
+            if rooms:
+                print("%-22s %2d rooms  %s" % (level, len(rooms),
+                      "open" if level_unlocked(level) else "locked"))
+        return 0
+    if args.cmd == "rooms":
+        return rooms_table(args.level, args.json)
+    if args.cmd == "info":
+        return room_info(args.room)
+    if args.cmd in ("start", "restart"):
+        return 0 if start(args.room) else 1
+    if args.cmd == "stop":
+        return 0 if stop(args.room) else 1
+    if args.cmd == "status":
+        return status()
+    if args.cmd == "hint":
+        show_hints(get_room(args.room), take=True)
+        return 0
+    if args.cmd == "hints":
+        show_hints(get_room(args.room))
+        return 0
+    if args.cmd == "finale":
+        return finale()
+    if args.cmd == "submit":
+        return submit(args.room, args.flag)
+    if args.cmd == "score":
+        return score_report()
+    if args.cmd == "writeup":
+        return writeup(args.room)
+    if args.cmd == "doctor":
+        return doctor()
+    if args.cmd == "reset":
+        data = progress()
+        if args.room:
+            data["rooms"].pop(get_room(args.room)["id"], None)
+            save_progress(data)
+            print(green("cleared ") + args.room)
+        else:
+            if not args.yes and ask("delete all progress? type yes: ").strip() != "yes":
+                print("cancelled")
+                return 1
+            stop(quiet=True)
+            save_progress({"rooms": {}})
+            for path in list((BASE / "runtime").glob("*")) if (BASE / "runtime").exists() else []:
+                shutil.rmtree(path, ignore_errors=True)
+            for path in list((BASE / "logs").glob("*")) if (BASE / "logs").exists() else []:
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
+            if STATE_F.exists():
+                STATE_F.unlink()
+            print(green("progress reset") + " - points, unlocks, hints and running state are gone")
+        return 0
+    if args.cmd == "ungate":
+        data = progress()
+        data["ungated"] = not args.off
+        save_progress(data)
+        print(green("practice mode on") if data["ungated"] else green("gating back on"))
+        return 0
+    parser.print_help()
+    return 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print()
+        sys.exit(130)

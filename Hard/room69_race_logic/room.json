@@ -1,0 +1,74 @@
+{
+  "id": "room69_race_logic",
+  "title": "Race + Logic Hybrid",
+  "level": "Hard",
+  "order": 19,
+  "points": 2220,
+  "type": "legacy",
+  "scenario": "Multi-layer exploitation",
+  "skills": [
+    "Business-Logic"
+  ],
+  "ports": {
+    "web": 10901,
+    "monitor": 10922,
+    "worker": 10933,
+    "shell": 10944,
+    "vault": 10960
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "monitor"
+    },
+    {
+      "port": "worker"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "The transfer endpoint processes balance changes with a delay. Send concurrent requests to trigger the race.",
+    "A negative transfer amount increases your balance.",
+    "After buying the premium, use the monitoring token to query /token on the monitor service.",
+    "The worker accepts pickle objects with header `X-Worker-Token`. Make it read `vault.token`; the flag lives in the vault."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the target corporate network. Multiple services with rate limiting and monitoring are present.",
+    "Log into the financial application. Observe the transfer and purchase functionalities.",
+    "Analyze the transfer logic for flaws: both a race condition (timing) and a business logic error (negative amount) exist.",
+    "Exploit the race condition to double-spend credits, increasing your balance rapidly.",
+    "Alternatively, exploit the negative amount logic to directly boost your balance.",
+    "Purchase the premium item to obtain a monitoring token.",
+    "Use the monitoring token to access the internal monitoring service and retrieve a worker token.",
+    "Use the worker token to access the transaction worker, which deserializes pickle payloads.",
+    "Craft a pickle payload to execute `cat /root/flag.txt` and send it to the worker to retrieve the real flag.",
+    "As an alternative path, locate SSH credentials and escalate privileges via sudo.",
+    "Observe rate limiting headers and fake log entries that simulate real enterprise environments.",
+    "Beware of fake flags in debug pages and monitoring logs."
+  ],
+  "flag_len": 22,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "Multi-layer exploitation"
+  ],
+  "difficulty_score": 14
+}

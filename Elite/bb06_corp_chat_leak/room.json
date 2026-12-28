@@ -1,0 +1,54 @@
+{
+  "id": "bb06_corp_chat_leak",
+  "title": "Corp Chat Leak",
+  "level": "Elite",
+  "order": 5,
+  "points": 2800,
+  "type": "legacy",
+  "scenario": "A copy of the corporate chat platform. Thousands of messages of noise, and a bot token split across three careless moments.",
+  "skills": [
+    "Recon"
+  ],
+  "ports": {
+    "chat": 14011,
+    "vault": 14012
+  },
+  "health": [
+    {
+      "port": "chat"
+    },
+    {
+      "port": "vault"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "The channel list shows one private channel. You do not have its bot token yet.",
+    "Two thirds of the token are in the public material: a joke in #random and an attachment. Read the attachments, not just the messages.",
+    "The last third is in the OCR text of the screenshot attachment; the private channel tells you where to use the joined token."
+  ],
+  "tasks": [
+    "Enumerate the chat API: channels, messages, attachments.",
+    "Separate noise from signal across the public channels.",
+    "Collect the three token fragments from the places people left them.",
+    "Use the joined token on the private channel.",
+    "Read the vault endpoint it names and collect the deploy secret."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 2
+  },
+  "topics": [
+    "OSINT",
+    "data triage",
+    "credential assembly"
+  ],
+  "difficulty_score": 10
+}

@@ -1,0 +1,45 @@
+{
+  "id": "room9_api_manip",
+  "title": "API Manipulation",
+  "level": "Easy",
+  "order": 9,
+  "points": 241,
+  "type": "legacy",
+  "scenario": "Parameter tampering",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 9090
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The API returns different responses based on the id value. Try numerical IDs.",
+    "The flag appears when id=1337.",
+    "Try visiting http://localhost:9090/user?id=admin."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost to find the API service port (9090).",
+    "Interact with the API endpoint /user with different 'id' parameters.",
+    "Tamper the 'id' value to discover the hidden flag."
+  ],
+  "flag_len": 20,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 1,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Parameter tampering"
+  ],
+  "difficulty_score": 12
+}

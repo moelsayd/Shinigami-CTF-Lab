@@ -1,0 +1,60 @@
+{
+  "id": "e1_alias_graphql",
+  "title": "Alias",
+  "level": "Elite",
+  "order": 1,
+  "points": 2500,
+  "type": "native",
+  "scenario": "Northwind's GraphQL gateway hides internal profile fields behind a keyword check. The check is one level deep and never expands fragments.",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 0
+  },
+  "services": [
+    {
+      "name": "web",
+      "cmd": [
+        "python3",
+        "services/graphql.py"
+      ],
+      "port": "web"
+    }
+  ],
+  "health": [
+    {
+      "port": "web",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "Introspection is open: ask for __schema and look for fields marked internal.",
+    "A fragment is resolved after the check runs. Define the internal field inside a fragment and spread it into a permitted field.",
+    "The gateway rejects a field named privateEmail anywhere it can see. Read /api/health, then POST a query."
+  ],
+  "hint_penalty": 10,
+  "flag_len": 24,
+  "tasks": [
+    "Enumerate the service on the printed port.",
+    "Find the weakness described in the scenario.",
+    "Get the flag, then submit it with: labctl submit e1_alias_graphql <flag>"
+  ],
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 1,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "burp",
+    "jq"
+  ],
+  "topics": [
+    "GraphQL",
+    "authorisation bypass",
+    "fragments"
+  ],
+  "difficulty_score": 5
+}

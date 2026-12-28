@@ -1,0 +1,53 @@
+{
+  "id": "e13_cloud_footprint",
+  "title": "Cloud Footprint Hunt",
+  "level": "Elite",
+  "order": 16,
+  "points": 3625,
+  "type": "legacy",
+  "scenario": "A public static-site bucket. The pipeline that fills it also uploads its own terraform state.",
+  "skills": [
+    "Cloud"
+  ],
+  "ports": {
+    "bucket": 14101,
+    "metadata": 14102
+  },
+  "health": [
+    {
+      "port": "bucket"
+    },
+    {
+      "port": "metadata"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "The bucket lists more than the site needs. Read the deploy prefix.",
+    "terraform.tfstate holds an IAM access key pair.",
+    "The metadata service wants both halves as query parameters: key and secret."
+  ],
+  "tasks": [
+    "Enumerate the public bucket.",
+    "Find the object the pipeline should never have uploaded.",
+    "Extract the key pair from it.",
+    "Ask the instance metadata service for the deploy secret."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 3
+  },
+  "topics": [
+    "cloud recon",
+    "storage exposure",
+    "key abuse"
+  ],
+  "difficulty_score": 7
+}

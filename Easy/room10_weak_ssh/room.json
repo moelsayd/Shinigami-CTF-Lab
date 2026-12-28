@@ -1,0 +1,46 @@
+{
+  "id": "room10_weak_ssh",
+  "title": "Weak SSH Simulation",
+  "level": "Easy",
+  "order": 10,
+  "points": 259,
+  "type": "legacy",
+  "scenario": "Password guessing",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 2222
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The service runs on port 2222.",
+    "Username: test",
+    "Password is a common numeric pattern: 1234"
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost for an open SSH port (2222).",
+    "Connect to the service using netcat (nc) or telnet.",
+    "Try common weak credentials (e.g., test:1234) to log in.",
+    "If successful, capture the displayed flag."
+  ],
+  "flag_len": 18,
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Password guessing"
+  ],
+  "difficulty_score": 6
+}

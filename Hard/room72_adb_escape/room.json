@@ -1,0 +1,63 @@
+{
+  "id": "room72_adb_escape",
+  "title": "ADB Escape & PrivEsc",
+  "level": "Hard",
+  "order": 22,
+  "points": 2340,
+  "type": "legacy",
+  "scenario": "SUID exploitation",
+  "skills": [
+    "Mobile"
+  ],
+  "ports": {
+    "web": 11201,
+    "adb": 11222,
+    "monitor": 11233
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "adb"
+    },
+    {
+      "port": "monitor"
+    }
+  ],
+  "hints": [
+    "The PBKDF2-SHA256 hash can be cracked with hashcat -m 10900 or a short Python loop.",
+    "In the ADB shell, the `find` command has the SUID bit set. Use it to read the flag file.",
+    "The JWT token uses a weak secret. Try kid=/dev/null and an empty signature to become admin."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the target to discover all active services.",
+    "Access the web portal. Log in and note the JWT token structure.",
+    "Exploit the JWT kid injection vulnerability (kid=/dev/null) to forge an admin token and view the dashboard, where the ADB password hash is revealed.",
+    "Crack the bcrypt hash offline using hashcat (mode 3200) or john to obtain the ADB password.",
+    "Connect to the ADB service (port 11222) and authenticate with the cracked password.",
+    "You are now in a restricted Android shell. Enumerate the system (ls, ps, getprop, mount).",
+    "Discover a SUID misconfigured `find` binary. Use it to execute commands as root: `find /data/system -name flag.txt -exec cat {} \\;`.",
+    "Retrieve the real flag from /data/system/flag.txt.",
+    "Examine the monitoring service logs for additional clues and fake flags."
+  ],
+  "flag_len": 25,
+  "simulated": true,
+  "simulation_note": "The portal and its escalation path are real; the adb shell is simulated because no device is attached.",
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "SUID exploitation"
+  ],
+  "difficulty_score": 11
+}

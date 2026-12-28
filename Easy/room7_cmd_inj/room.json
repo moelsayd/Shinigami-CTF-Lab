@@ -1,0 +1,43 @@
+{
+  "id": "room7_cmd_inj",
+  "title": "Command Injection",
+  "level": "Easy",
+  "order": 7,
+  "points": 206,
+  "type": "legacy",
+  "scenario": "OS command execution",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 7777
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "المدخل اللي بيتبني منه أمر نظام هو اللي بيحدد الشكل؛ شوف إيه اللي الخدمة بتسمح بيه."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Identify the open TCP port (7777).",
+    "Connect to the service using netcat (nc) or telnet.",
+    "Exploit the command injection to read the flag file."
+  ],
+  "flag_len": 18,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "OS command execution"
+  ],
+  "difficulty_score": 14
+}

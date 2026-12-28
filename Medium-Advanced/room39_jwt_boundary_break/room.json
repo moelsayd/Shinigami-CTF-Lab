@@ -1,0 +1,55 @@
+{
+  "id": "room39_jwt_boundary_break",
+  "title": "JWT Trust Boundary Break",
+  "level": "Medium-Advanced",
+  "order": 3,
+  "points": 867,
+  "type": "legacy",
+  "scenario": "alg=none abuse",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 7082
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Use jwt.io or a script: set alg=none, remove signature, change role to admin.",
+    "Visit /robots.txt first. It contains a comment with the JWT secret.",
+    "Debug info at /debug/config confirms the server accepts 'none' algorithm.",
+    "After getting admin access, try ?id=1 UNION SELECT data FROM secrets-- on /admin/lookup."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan for the hidden web service. Enumerate directories and files (robots.txt, source code).",
+    "From robots.txt, discover the debug path and a leaked secret.",
+    "Login as guest/guest to obtain a JWT token.",
+    "Analyze the token: notice the algorithm is HS256, but the debug config reveals 'none' is allowed.",
+    "Craft a new token with alg=none and role=admin. Use the leaked secret to sign if necessary.",
+    "Access /admin with the forged token. Then exploit the SQLi in the lookup to retrieve the real flag.",
+    "Do NOT submit the fake flag found at /debug/flag."
+  ],
+  "flag_len": 20,
+  "binary_flags": [
+    "boundary.db"
+  ],
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "alg=none abuse"
+  ],
+  "difficulty_score": 5
+}

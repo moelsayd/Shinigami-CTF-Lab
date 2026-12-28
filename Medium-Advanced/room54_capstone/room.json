@@ -1,0 +1,68 @@
+{
+  "id": "room54_capstone",
+  "title": "Enterprise Capstone",
+  "level": "Medium-Advanced",
+  "order": 20,
+  "points": 1433,
+  "type": "legacy",
+  "scenario": "Multi-stage compromise across a staging vhost, an internal API and a NoSQL store",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 8801,
+    "api": 8802,
+    "shell": 12005,
+    "vault": 12050
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "api"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "config.bak leaks the internal API credentials: admin / NoSQL_P@ss.",
+    "The API query takes a raw document and honours $ne/$regex - NoSQL injection dumps every record.",
+    "The flagowner record carries the vault token and the service account credentials; send the token to vault.url.",
+    "The main site is a decoy. The staging vhost (Host: staging.neocorp.local) serves /backup/config.bak."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the entire host thoroughly. Discover all available services.",
+    "Investigate the web server. Find hints about a virtual host (staging).",
+    "Add staging.neocorp.local to /etc/hosts and access the staging portal.",
+    "On the staging portal, read robots.txt and backup files to extract credentials and JWT secret.",
+    "Authenticate to the staging portal, capture your JWT, and modify it to gain admin privileges.",
+    "Use the obtained JWT to access the internal API at port 8802.",
+    "Query the internal API: use NoSQL injection or IDOR to retrieve SSH credentials.",
+    "Connect to the SSH service at port 8803 with the stolen credentials.",
+    "Escalate privileges via the misconfigured sudo (find) to read the root flag.",
+    "Beware of multiple fake flags placed throughout the environment."
+  ],
+  "flag_len": 30,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "Multi-stage compromise"
+  ],
+  "difficulty_score": 13
+}

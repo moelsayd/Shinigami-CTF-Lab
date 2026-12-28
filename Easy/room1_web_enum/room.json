@@ -1,0 +1,46 @@
+{
+  "id": "room1_web_enum",
+  "title": "Web Enumeration",
+  "level": "Easy",
+  "order": 1,
+  "points": 100,
+  "type": "legacy",
+  "scenario": "HTML comments & source inspection",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 8088
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Check the web server on port 8000.",
+    "Look for a hidden file named 'secret.html'.",
+    "The flag is inside the secret page."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Find open ports",
+    "Enumerate directories",
+    "Find hidden file"
+  ],
+  "flag_len": 18,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "HTML comments",
+    "source inspection"
+  ],
+  "difficulty_score": 10
+}

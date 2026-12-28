@@ -1,0 +1,55 @@
+{
+  "id": "room58_token_desync",
+  "title": "Token Replay",
+  "level": "Hard",
+  "order": 3,
+  "points": 1580,
+  "type": "legacy",
+  "scenario": "GraphQL auth flaws",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 9301,
+    "graphql": 9302
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "graphql"
+    }
+  ],
+  "hints": [
+    "Query the flag: {\"query\":\"{ user { flag } }\"} with Authorization: Bearer <your_token>.",
+    "Send a POST to /graphql with {\"query\":\"{ __schema { types { name fields { name } } } }\"} to see the available fields.",
+    "Check /config/settings.json for the JWT secret and the GraphQL endpoint."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the network: locate all services running on non-standard ports.",
+    "Explore the web application. Find configuration files that expose JWT secrets and a GraphQL service endpoint.",
+    "Obtain a valid JWT (login as guest/guest) and inspect its structure.",
+    "Access the GraphQL service and use the introspection system to understand the data model.",
+    "Notice that the `User` type has a `flag` field. Query this field with your valid token – the GraphQL service does not enforce admin role.",
+    "Extract the real flag from the GraphQL response.",
+    "Beware of fake flags on the web admin panel and debug page."
+  ],
+  "flag_len": 19,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "GraphQL auth flaws"
+  ],
+  "difficulty_score": 8
+}

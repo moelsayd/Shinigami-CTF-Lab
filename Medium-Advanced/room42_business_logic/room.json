@@ -1,0 +1,56 @@
+{
+  "id": "room42_business_logic",
+  "title": "Business Logic PrivEsc",
+  "level": "Medium-Advanced",
+  "order": 6,
+  "points": 967,
+  "type": "legacy",
+  "scenario": "Negative values",
+  "skills": [
+    "Business-Logic"
+  ],
+  "ports": {
+    "web": 7101
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Use coupon \"WELCOME50\" and set plan=enterprise in your POST request.",
+    "The internal dashboard at port 7102 gives different data based on ?id=.",
+    "Try id=7 to find the flag associated with a different user.",
+    "Read /robots.txt and try the disallowed path."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the target: discover the main web service (port 7101) and an internal dashboard (port 7102).",
+    "Log in with guest/guest. Go to the upgrade page.",
+    "Experiment with the upgrade API: notice that you can choose any plan if the coupon is valid.",
+    "Abuse the business logic: use coupon WELCOME50 and change plan=enterprise to receive an API key.",
+    "Use the API key to access the internal dashboard at port 7102.",
+    "Notice the id parameter in the dashboard. Try different user IDs (e.g., id=7) – this is an IDOR vulnerability.",
+    "Retrieve the real flag from the user with ID 7.",
+    "Beware of the fake flags: /robots.txt points to /admin-panel/ with a decoy, and upgrading to premium shows another fake flag."
+  ],
+  "flag_len": 24,
+  "binary_flags": [
+    "business.db"
+  ],
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "Negative values"
+  ],
+  "difficulty_score": 5
+}

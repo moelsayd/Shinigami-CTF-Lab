@@ -1,0 +1,45 @@
+{
+  "id": "room4_weak_login",
+  "title": "Weak Login",
+  "level": "Easy",
+  "order": 4,
+  "points": 153,
+  "type": "legacy",
+  "scenario": "Default credentials",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 7000
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Try username: admin",
+    "Password is often the same as the username in weak setups.",
+    "If stuck, try admin:admin"
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Start the lab and open the provided URL in your browser or use curl.",
+    "Identify the login form and try common weak credentials.",
+    "Use guessed credentials to access the restricted area and retrieve the flag."
+  ],
+  "flag_len": 15,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Default credentials"
+  ],
+  "difficulty_score": 13
+}

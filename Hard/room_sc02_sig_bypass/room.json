@@ -1,0 +1,55 @@
+{
+  "id": "sc02_sig_bypass",
+  "title": "Legacy Signing Key",
+  "level": "Hard",
+  "order": 14,
+  "points": 2020,
+  "type": "legacy",
+  "scenario": "Artifacts are signed per key id, and the keyring still holds a development key with an empty secret.",
+  "skills": [
+    "Supply-Chain"
+  ],
+  "ports": {
+    "web": 9211,
+    "api": 9212
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/keys"
+    },
+    {
+      "port": "api",
+      "path": "/"
+    }
+  ],
+  "hints": [
+    "Read the keyring. One entry is described as legacy and empty.",
+    "The CI runner executes whatever the registry returns; it does not check the signer.",
+    "The signature is HMAC over the raw request body, with the key selected by `X-Key-Id`.",
+    "Publish a replacement `cache-warm` signed with the dev key, with a run step that reads `runner.flag`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Read the keyring and the current artifact.",
+    "Work out how the signature is computed.",
+    "Publish a tampered artifact signed with the empty legacy key.",
+    "Trigger a CI run and read its output."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "openssl"
+  ],
+  "topics": [
+    "artifact signing",
+    "key confusion"
+  ],
+  "difficulty_score": 10
+}

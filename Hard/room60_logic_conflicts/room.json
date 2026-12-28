@@ -1,0 +1,67 @@
+{
+  "id": "room60_logic_conflicts",
+  "title": "Business Logic Conflicts",
+  "level": "Hard",
+  "order": 5,
+  "points": 1660,
+  "type": "legacy",
+  "scenario": "XXE + refund abuse",
+  "skills": [
+    "Business-Logic"
+  ],
+  "ports": {
+    "web": 9501,
+    "xxe": 9502,
+    "shell": 9503,
+    "vault": 9504
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "xxe"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "Try refunding a negative amount. What happens to your balance?",
+    "With enough credits (1000), you can buy the \"admin_key\" item and the dashboard shows the internal API key.",
+    "The internal service expects an XML body and the `X-API-Key` header.",
+    "Use XXE to read the service account's vault token: `<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///proc/self/cwd/vault.token\">]><foo>&xxe;</foo>`. The flag itself is not a file: send the token as `X-Vault-Token` to `vault.url`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the full attack surface of the target host.",
+    "Explore the web application's user functionalities: login, dashboard, refund, and purchase.",
+    "Investigate how the refund mechanism works. Is there a way to exploit its arithmetic?",
+    "Exploit the business logic flaw to increase your credit balance beyond the normal limit.",
+    "Purchase the premium item with your inflated balance to obtain a crucial secret.",
+    "Use the obtained secret to access a hidden internal service.",
+    "Abuse the insecure XML parser in the internal service to read sensitive system files.",
+    "Alternatively, use leaked credentials to access the SSH server and escalate privileges via sudo.",
+    "Be aware of multiple decoy flags placed in various locations."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "XXE + refund abuse"
+  ],
+  "difficulty_score": 11
+}

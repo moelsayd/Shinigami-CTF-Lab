@@ -1,0 +1,53 @@
+{
+  "id": "e14_cert_time_machine",
+  "title": "Certificate Time Machine",
+  "level": "Elite",
+  "order": 18,
+  "points": 3775,
+  "type": "legacy",
+  "scenario": "A transparency mirror keeps every certificate the company ever issued, including one that expired in 2024.",
+  "skills": [
+    "Network"
+  ],
+  "ports": {
+    "ct": 14111,
+    "legacy": 14112
+  },
+  "health": [
+    {
+      "port": "ct"
+    },
+    {
+      "port": "legacy"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "Expiry is a date, not a deletion: read the certificates that are no longer valid.",
+    "The expired certificate lists two names in its SAN list.",
+    "The host still answers when the Host header carries either of them."
+  ],
+  "tasks": [
+    "Read the certificate mirror.",
+    "Find the certificate whose validity ended.",
+    "Take the names it was issued for.",
+    "Reach the host with that name and read the console."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 2
+  },
+  "topics": [
+    "recon",
+    "historical artifacts",
+    "virtual hosts"
+  ],
+  "difficulty_score": 6
+}

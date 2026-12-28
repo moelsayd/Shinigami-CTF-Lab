@@ -1,0 +1,61 @@
+{
+  "id": "room57_auth_drift",
+  "title": "Authorization Drift",
+  "level": "Hard",
+  "order": 2,
+  "points": 1540,
+  "type": "legacy",
+  "scenario": "OAuth + WebSocket",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 9201,
+    "oauth-server": 9202,
+    "ws": 9203
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "oauth-server"
+    },
+    {
+      "port": "ws"
+    }
+  ],
+  "hints": [
+    "The OAuth server (port 9202) accepts any redirect_uri. You can supply your own callback.",
+    "Use jwt.io to change the role to \"admin\" and sign with key \"weak_auth_secret\".",
+    "Connect to the WebSocket using websocat or Python and send the admin token, then type \"flag\".",
+    "The backup config at /backup/config.bak contains JWT secret, OAuth server, and WebSocket URL."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the host to find all services.",
+    "On the main web app, discover the OAuth login flow. Extract client credentials from backup config.",
+    "Exploit OAuth misconfiguration (open redirect) to obtain a valid authorization code.",
+    "Examine the JWT returned after login – it assigns role \"user\". Forge an admin JWT using the leaked secret.",
+    "With admin JWT, access the dashboard hint about an internal WebSocket service.",
+    "Connect to the WebSocket service, authenticate with the admin token, and execute the \"flag\" command.",
+    "Alternatively, use the WebSocket to achieve RCE and read /root/flag.txt.",
+    "Ignore the fake flag in /debug and backup files."
+  ],
+  "flag_len": 19,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "OAuth + WebSocket"
+  ],
+  "difficulty_score": 9
+}

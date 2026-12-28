@@ -1,0 +1,46 @@
+{
+  "id": "room32_path_traversal",
+  "title": "Path Traversal System Leak",
+  "level": "Medium",
+  "order": 15,
+  "points": 655,
+  "type": "legacy",
+  "scenario": "Sensitive file exposure",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 6084
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "الخدمة بتنزّل ملفات؛ شوف إذا كان المسار بيتقفل عند مجلد واحد ولا لأ."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Explore the web service on port 6084: check the homepage, robots.txt, and source code.",
+    "Use the /download endpoint to attempt path traversal (e.g., ../../etc/passwd).",
+    "Read the leaked /etc/passwd and /etc/shadow to understand the system.",
+    "Discover the real flag location from the backup decoy or debug information.",
+    "Apply traversal to retrieve /root/flag.txt."
+  ],
+  "flag_len": 24,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Sensitive file exposure"
+  ],
+  "difficulty_score": 11
+}

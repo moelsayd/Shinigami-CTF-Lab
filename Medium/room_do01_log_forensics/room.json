@@ -1,0 +1,55 @@
+{
+  "id": "do01_log_forensics",
+  "title": "Two Accepted Logins",
+  "level": "Medium",
+  "order": 18,
+  "points": 709,
+  "type": "legacy",
+  "scenario": "An authentication archive holds two successful logins: one intrusion and one approved change window.",
+  "skills": [
+    "Defense-Ops"
+  ],
+  "ports": {
+    "web": 9301,
+    "api": 9302
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/auth.log"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "Two logins succeeded. Only one of them is an incident.",
+    "The token line names the address it was issued to; read it against the login it follows.",
+    "One session is closed by an operator inside a change window, with a ticket id.",
+    "The case system wants `ip` and `token` from the intrusion session."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Read the archive and list successful logins.",
+    "Collect the token lines.",
+    "Separate the change-window session from the intrusion.",
+    "Close the case with the right pair."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "grep"
+  ],
+  "topics": [
+    "log analysis",
+    "incident triage"
+  ],
+  "difficulty_score": 9
+}

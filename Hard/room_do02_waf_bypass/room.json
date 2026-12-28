@@ -1,0 +1,54 @@
+{
+  "id": "do02_waf_bypass",
+  "title": "Decoded Twice",
+  "level": "Hard",
+  "order": 15,
+  "points": 2060,
+  "type": "legacy",
+  "scenario": "An edge WAF inspects the decoded query and forwards the original bytes to a backend that decodes them again.",
+  "skills": [
+    "Defense-Ops"
+  ],
+  "ports": {
+    "web": 9311,
+    "api": 9312
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/api?id=1"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "Send a plain SQL keyword and read the 403; that is the block list working.",
+    "The WAF decodes the value once before matching. Ask what the backend does with the same bytes.",
+    "The backend decodes again, so encode the payload twice.",
+    "The row that matters is id 3."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Confirm a normal query works through the edge.",
+    "Confirm the keyword block fires on a plain payload.",
+    "Encode the payload so the edge sees no keyword.",
+    "Read the third row."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "WAF bypass",
+    "encoding mismatch"
+  ],
+  "difficulty_score": 9
+}

@@ -1,0 +1,54 @@
+{
+  "id": "sc03_lockfile_tamper",
+  "title": "Unverified Git Dependency",
+  "level": "Elite",
+  "order": 15,
+  "points": 3550,
+  "type": "legacy",
+  "scenario": "The lockfile is editable through a review endpoint; registry dependencies are hash-checked, git ones are not.",
+  "skills": [
+    "Supply-Chain"
+  ],
+  "ports": {
+    "web": 9221,
+    "api": 9222
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/lock"
+    },
+    {
+      "port": "api",
+      "path": "/"
+    }
+  ],
+  "hints": [
+    "The builder runs git postinstall hooks without verifying anything.",
+    "Read `/lock` and compare the fields of a registry dependency with a git dependency.",
+    "The registry dependency carries `integrity`; the git one carries a URL and nothing else.",
+    "Rewrite the lock through POST `/lock` so a git dependency points at a repo you registered."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Read the lockfile and spot the dependency without an integrity hash.",
+    "Confirm that tampering with a registry dependency is refused.",
+    "Register a git repo and point the lockfile at it.",
+    "Run a build and read the postinstall output."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "lockfile tampering",
+    "dependency integrity"
+  ],
+  "difficulty_score": 12
+}

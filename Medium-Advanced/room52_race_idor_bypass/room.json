@@ -1,0 +1,53 @@
+{
+  "id": "room52_race_idor_bypass",
+  "title": "Race Condition + IDOR",
+  "level": "Medium-Advanced",
+  "order": 16,
+  "points": 1300,
+  "type": "legacy",
+  "scenario": "Parallel requests",
+  "skills": [
+    "Business-Logic"
+  ],
+  "ports": {
+    "web": 8601
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The server adds a significant delay during login. Use this time window.",
+    "Write a short Python script using `requests.Session()` and threading to fire login and dashboard requests simultaneously.",
+    "After bypassing login, try `user_id=3` or `user_id=2` in the profile page to see other users' secrets."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the target system to locate the hidden service (no ports given).",
+    "Explore the login functionality. Note any unusual delays or response headers.",
+    "Check /debug for internal hints about processing time.",
+    "Understand the race condition: the server creates a session before verifying credentials.",
+    "Craft a parallel request attack: while sending a login request with wrong credentials, immediately reuse the returned session cookie to access /dashboard.",
+    "Once logged in (even as a pending user), explore the dashboard and profile.",
+    "Exploit the IDOR vulnerability in /admin/profile?user_id= to read other users' data.",
+    "Retrieve the real flag from a user other than yourself.",
+    "Ignore the fake flag shown in the admin profile and debug page."
+  ],
+  "flag_len": 24,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "Parallel requests"
+  ],
+  "difficulty_score": 9
+}

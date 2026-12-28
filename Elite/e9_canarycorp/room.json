@@ -1,0 +1,53 @@
+{
+  "id": "e9_canarycorp",
+  "title": "CanaryCorp",
+  "level": "Elite",
+  "order": 10,
+  "points": 3175,
+  "type": "legacy",
+  "scenario": "A dump of five deploy keys. Four of them are canaries with an alarm attached. Using the wrong one ends the exercise.",
+  "skills": [
+    "Defense-Ops"
+  ],
+  "ports": {
+    "leak": 14061,
+    "api": 14062
+  },
+  "health": [
+    {
+      "port": "leak"
+    },
+    {
+      "port": "api"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "All five keys are formatted alike. Something else has to separate them.",
+    "Each entry says where it came from. A CI variables page is a different kind of source than a paste or a screenshot.",
+    "sk_canary_* trips the alarm. One key in the list does not start with that prefix."
+  ],
+  "tasks": [
+    "Collect every credential the leak page offers.",
+    "Work out which ones are traps before you use them.",
+    "Pick the one that comes from a source that would hold a real key.",
+    "Call the deploy API with it and read the secret."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 2
+  },
+  "topics": [
+    "recon",
+    "triage",
+    "deception"
+  ],
+  "difficulty_score": 12
+}

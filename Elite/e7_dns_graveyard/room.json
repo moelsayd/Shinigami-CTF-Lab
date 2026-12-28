@@ -1,0 +1,53 @@
+{
+  "id": "e7_dns_graveyard",
+  "title": "DNS Graveyard",
+  "level": "Elite",
+  "order": 8,
+  "points": 3025,
+  "type": "legacy",
+  "scenario": "A zone that was cleaned up on paper. The CNAME to a retired host is still there, and the retired host still answers.",
+  "skills": [
+    "Network"
+  ],
+  "ports": {
+    "dns": 14041,
+    "legacy": 14042
+  },
+  "health": [
+    {
+      "port": "dns"
+    },
+    {
+      "port": "legacy"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "The zone has more record types than A records.",
+    "One CNAME points at a host the note calls decommissioned.",
+    "The retired host answers only when the Host header carries its old name."
+  ],
+  "tasks": [
+    "Read every record type in the zone, not just A records.",
+    "Find the record that was supposed to disappear with the host.",
+    "Reach the retired service and present the name it still trusts.",
+    "Read the legacy export it serves."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 3
+  },
+  "topics": [
+    "recon",
+    "DNS",
+    "virtual hosts"
+  ],
+  "difficulty_score": 11
+}

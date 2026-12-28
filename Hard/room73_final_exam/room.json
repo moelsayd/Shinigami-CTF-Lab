@@ -1,0 +1,73 @@
+{
+  "id": "room73_final_exam",
+  "title": "EclipseCorp Capstone",
+  "level": "Hard",
+  "order": 23,
+  "points": 2380,
+  "type": "legacy",
+  "scenario": "Distributed services with partial evidence and a decoy path",
+  "skills": [
+    "Network"
+  ],
+  "ports": {
+    "proxy": 11381,
+    "mobile": 11423,
+    "api": 11507,
+    "worker": 11642,
+    "monitor": 11739
+  },
+  "health": [
+    {
+      "port": "proxy"
+    },
+    {
+      "port": "mobile"
+    },
+    {
+      "port": "api"
+    },
+    {
+      "port": "worker"
+    },
+    {
+      "port": "monitor"
+    }
+  ],
+  "hints": [
+    "To access Mobile API, send request with Host: m.eclipsecorp.internal.",
+    "SSRF blocks localhost, but decimal 2130706433 works.",
+    "Worker secret is \"worker_secret_456\". You can find it in the Mobile API response or guess via kid injection.",
+    "JWT secret can be found in /config. Use kid=/dev/null for admin bypass.",
+    "Upload a file with curl -X POST -d \"admin_pipeline\" http://worker:11642/upload, then check /memory."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the entire EclipseCorp infrastructure. Multiple services exist, some hidden behind a reverse proxy.",
+    "Find leaked configuration files that reveal JWT secrets and internal API locations.",
+    "Exploit the weak JWT kid parameter to escalate your role to admin.",
+    "Discover the Mobile API through host header manipulation (m.eclipsecorp.internal) and extract internal service URLs.",
+    "Use SSRF (bypassing filters) to reach the Internal API directly.",
+    "In the Internal API, observe that role is inconsistent: /api/admin/info always shows admin, but other endpoints enforce real admin.",
+    "Use your forged admin JWT to obtain the first part of the flag from /api/internal/secret.",
+    "Locate the Worker service. Upload a file containing the keyword \"admin_pipeline\" to trigger special processing.",
+    "The Worker uses a different JWT secret (which you must discover from another leak). Forge an admin token for the Worker (using kid=/dev/null or the correct secret) and access /memory to retrieve the second part of the flag.",
+    "Combine both parts to get the full flag.",
+    "Examine monitoring logs for hints and beware of fake flags."
+  ],
+  "flag_len": 40,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "Distributed services"
+  ],
+  "difficulty_score": 11
+}

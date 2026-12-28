@@ -1,0 +1,50 @@
+{
+  "id": "room14_backup_hunt",
+  "title": "Backup Extension Hunting",
+  "level": "Easy",
+  "order": 14,
+  "points": 329,
+  "type": "legacy",
+  "scenario": ".bak / .old discovery",
+  "skills": [
+    "Recon"
+  ],
+  "ports": {
+    "web": 6061
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Use gobuster with the -x flag to try multiple file extensions, e.g., -x php,bak,old,save,~.",
+    "Look for files that seem like configuration backups (e.g., config.*).",
+    "One of the config files contains the flag in a comment."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the web server (port 6061) using gobuster/ffuf with extension fuzzing.",
+    "Discover backup files with extensions like .bak, .old, .save, ~.",
+    "Examine the contents of found files and locate the flag."
+  ],
+  "flag_len": 21,
+  "binary_flags": [
+    "target/config.php.save"
+  ],
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "legacy_flag": "THM{ext3nsi0n_hunt3r}",
+  "topics": [
+    ".bak",
+    ".old discovery"
+  ],
+  "difficulty_score": 9
+}

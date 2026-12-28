@@ -1,0 +1,54 @@
+{
+  "id": "room45_dev_endpoints",
+  "title": "Internal Dev Exposure",
+  "level": "Medium-Advanced",
+  "order": 9,
+  "points": 1067,
+  "type": "legacy",
+  "scenario": "Metrics token abuse",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "dev": 7401
+  },
+  "health": [
+    {
+      "port": "dev"
+    }
+  ],
+  "hints": [
+    "Try SQL injection on the id parameter: ?id=1 UNION SELECT data,2 FROM secrets--",
+    "The /internal/metrics endpoint contains an access token.",
+    "Add -H \"X-Dev-Token: devtoken123\" to your curl request to /admin/devtools."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost for an unusual service (port 7401).",
+    "Examine robots.txt: it reveals three hidden directories.",
+    "Visit /debug/env – notice the fake flag and credentials.",
+    "Visit /internal/metrics – discover the access token and a hint about the devtools endpoint.",
+    "Access /admin/devtools with the required header: X-Dev-Token: devtoken123",
+    "Use the devtools user search (which is vulnerable to SQLi) to extract the real flag from the database.",
+    "Do NOT submit the decoy flag from /debug/env."
+  ],
+  "flag_len": 22,
+  "binary_flags": [
+    "dev.db"
+  ],
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "Metrics token abuse"
+  ],
+  "difficulty_score": 6
+}

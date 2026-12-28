@@ -1,0 +1,49 @@
+{
+  "id": "room5_info_leak",
+  "title": "Info Leakage",
+  "level": "Easy",
+  "order": 5,
+  "points": 171,
+  "type": "legacy",
+  "scenario": "backup.zip exposure",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 5000
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The backup is a ZIP archive that contains the flag directly.",
+    "Try visiting common backup file paths like /backup.zip.",
+    "Use `unzip` or Python to extract it without any password."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Identify the web service port.",
+    "Enumerate the web root for files and directories.",
+    "Locate the backup file and extract its contents to retrieve the flag."
+  ],
+  "flag_len": 19,
+  "binary_flags": [
+    "target/backup.zip"
+  ],
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "legacy_flag": "THM{info_leak_flag}",
+  "topics": [
+    "backup.zip exposure"
+  ],
+  "difficulty_score": 12
+}

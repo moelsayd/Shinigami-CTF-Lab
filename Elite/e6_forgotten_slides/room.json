@@ -1,0 +1,53 @@
+{
+  "id": "e6_forgotten_slides",
+  "title": "Forgotten Slides",
+  "level": "Elite",
+  "order": 7,
+  "points": 2950,
+  "type": "legacy",
+  "scenario": "A deck archive with four decks. One of them is private, and its metadata remembers a share link from 2024.",
+  "skills": [
+    "Recon"
+  ],
+  "ports": {
+    "slides": 14031,
+    "share": 14032
+  },
+  "health": [
+    {
+      "port": "slides"
+    },
+    {
+      "port": "share"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "List the decks, then read the metadata of every one of them - visibility is not the same as access.",
+    "The private deck carries a legacy_share_url field.",
+    "The share service still answers that token even though the UI stopped linking it."
+  ],
+  "tasks": [
+    "Enumerate the deck archive.",
+    "Read the metadata of each deck, not just the titles.",
+    "Find the access path the archive itself forgot about.",
+    "Use it on the share service and read the appendix."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "topics": [
+    "recon",
+    "metadata",
+    "link expiry"
+  ],
+  "difficulty_score": 10
+}

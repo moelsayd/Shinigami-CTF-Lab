@@ -1,0 +1,64 @@
+{
+  "id": "room47_true_pivot",
+  "title": "True Pivot Attack Chain",
+  "level": "Medium-Advanced",
+  "order": 11,
+  "points": 1133,
+  "type": "legacy",
+  "scenario": "SSH pivoting",
+  "skills": [
+    "Network"
+  ],
+  "ports": {
+    "web": 8101,
+    "shell": 12003,
+    "vault": 12030
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "The token verifier also accepts alg=none, so an unsigned admin token works.",
+    "token_data holds the service account credentials (operator:dev123).",
+    "The portal signs JWTs with a weak secret; /debug and robots.txt both leak it.",
+    "Log in to the real shell, read vault.token from the home directory, and send it as X-Vault-Token to vault.url.",
+    "/admin/metrics runs the id parameter straight into SQL; use a UNION to dump users.token_data."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost thoroughly for open ports. You'll find web (8101) and SSH (8103).",
+    "Enumerate the web service: check robots.txt, debug page.",
+    "Obtain a valid JWT by logging in as guest/guest.",
+    "Discover the weak JWT secret from robots.txt or debug. Then forge an admin JWT (alg=none allowed).",
+    "With admin access, visit /admin/metrics. Notice the id parameter behavior: it delays 2 seconds when a user exists.",
+    "Exploit the time-based blind SQLi to infer data from the database, specifically the token_data for the admin user (it contains SSH credentials).",
+    "Use the extracted credentials (developer:dev123) to log into the SSH service on port 8103.",
+    "On the SSH server, run `sudo -l` to find allowed commands. Use `sudo find` to read /root/flag.txt.",
+    "Submit the flag obtained from the SSH server."
+  ],
+  "flag_len": 21,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "SSH pivoting"
+  ],
+  "difficulty_score": 13
+}

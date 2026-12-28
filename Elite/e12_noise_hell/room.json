@@ -1,0 +1,53 @@
+{
+  "id": "e12_noise_hell",
+  "title": "Operational Noise Hell",
+  "level": "Elite",
+  "order": 14,
+  "points": 3475,
+  "type": "legacy",
+  "scenario": "A search API with fifty records, a rate limit, a decoy token, and a honeypot path that reports you.",
+  "skills": [
+    "Defense-Ops"
+  ],
+  "ports": {
+    "search": 14091,
+    "audit": 14092
+  },
+  "health": [
+    {
+      "port": "search"
+    },
+    {
+      "port": "audit"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "One page of results is enough; paging hard will just trip the rate limit.",
+    "Two records carry an internal_ref. Only one of the two tokens is still live.",
+    "Do not touch /admin-export - it is a honeypot. The audit service takes ?token=."
+  ],
+  "tasks": [
+    "Enumerate the search API without tripping the rate limit.",
+    "Find the internal references buried in the record metadata.",
+    "Tell the live token from the revoked one.",
+    "Query the audit service with the live token and read the entry that carries the secret."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 3
+  },
+  "topics": [
+    "recon under restrictions",
+    "noise filtering",
+    "decoys"
+  ],
+  "difficulty_score": 10
+}

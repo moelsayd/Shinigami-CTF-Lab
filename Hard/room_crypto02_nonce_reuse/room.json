@@ -1,0 +1,54 @@
+{
+  "id": "crypto02_nonce_reuse",
+  "title": "One Nonce, Two Sessions",
+  "level": "Hard",
+  "order": 17,
+  "points": 2140,
+  "type": "legacy",
+  "scenario": "The session service reuses a fixed nonce for every message, and one plaintext is published next to its ciphertext.",
+  "skills": [
+    "Crypto"
+  ],
+  "ports": {
+    "web": 9611,
+    "api": 9612
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/nonce"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "A stream cipher with a repeated nonce produces a repeated keystream.",
+    "Read `/nonce` and then encrypt two different strings yourself.",
+    "`/session` gives you a known plaintext and its ciphertext, which is the keystream.",
+    "XOR that keystream with `/admin-session` and take the token to `X-Admin-Token`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Check the nonce across two encryptions.",
+    "Collect the known plaintext pair.",
+    "Recover the keystream and decrypt the admin session.",
+    "Use the token on the admin API."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "python3",
+    "curl"
+  ],
+  "topics": [
+    "nonce reuse",
+    "known plaintext"
+  ],
+  "difficulty_score": 9
+}

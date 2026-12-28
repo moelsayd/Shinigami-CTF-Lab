@@ -1,0 +1,52 @@
+{
+  "id": "room44_file_upload_rce",
+  "title": "Upload → Execution Chain",
+  "level": "Medium-Advanced",
+  "order": 8,
+  "points": 1033,
+  "type": "legacy",
+  "scenario": "MIME bypass",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 7301
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The stored name can be extracted via UNION SELECT: ?uploader=' UNION SELECT original_name,stored_name FROM files WHERE '1'='1' -- .",
+    "The file listing at /files?uploader=admin is vulnerable to SQL injection (try single quote).",
+    "Use `curl -F \"file=@shell.py;type=image/png\" -F \"uploader=...\" http://.../upload` to trick the MIME check.",
+    "Upload a .py file containing: import os; print(open(\"/root/flag.txt\").read())"
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost thoroughly for an unusual port (7301).",
+    "Explore the web app: find the upload feature and the file listing endpoint.",
+    "Discover the /files?uploader=... parameter and exploit its SQL injection to reveal hidden file names.",
+    "Bypass the weak MIME type check during file upload (hint: Content-Type header) and upload a Python script (.py) that reads /root/flag.txt.",
+    "Retrieve the real stored name of your uploaded file via SQL injection.",
+    "Access the uploaded file to trigger RCE and obtain the real flag.",
+    "Ignore the fake admin portal at /admin-login/ (revealed by robots.txt) – it returns a decoy flag."
+  ],
+  "flag_len": 21,
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "MIME bypass"
+  ],
+  "difficulty_score": 6
+}

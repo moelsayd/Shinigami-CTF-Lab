@@ -1,0 +1,65 @@
+{
+  "id": "room56_hard_partial_exposure",
+  "title": "Partial Exposure",
+  "level": "Hard",
+  "order": 1,
+  "points": 1500,
+  "type": "legacy",
+  "scenario": "A config file exposes the JWT secret; the forged token reaches a service account whose credentials open a shell.",
+  "skills": [
+    "Binary"
+  ],
+  "ports": {
+    "web": 9101,
+    "deser": 9102,
+    "ssh": 9103,
+    "vault": 9104
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/"
+    },
+    {
+      "port": "deser"
+    },
+    {
+      "port": "ssh"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "الكشف ناقص مش كامل؛ اسأل نفسك إيه اللي بيتفتح لما تعرف السر."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the target infrastructure (host discovery and port scanning). No services are given.",
+    "Examine the web service. Find configuration files that expose partial credentials and infrastructure details.",
+    "Obtain a valid JWT and analyze its weaknesses (weak secret, algorithm confusion).",
+    "Escalate privileges by forging an admin JWT using the leaked secret.",
+    "Discover hidden endpoints that require admin role and specific internal headers.",
+    "From internal API responses, learn about a deserialization service. Obtain the required service token.",
+    "Log in to the service account shell with the credentials from the internal API. The flag is not on this filesystem: the account holds a vault token, and the vault releases the flag only to a holder of that token.",
+    "Exploit insecure deserialization (Python pickle) as an alternative way in: it executes code as the service account, which can read the same token.",
+    "Beware of deceptive files and fake flags placed in debug areas."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "Pickle deserialization"
+  ],
+  "difficulty_score": 11
+}

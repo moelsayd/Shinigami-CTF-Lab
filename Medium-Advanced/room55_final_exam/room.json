@@ -1,0 +1,69 @@
+{
+  "id": "room55_final_exam",
+  "title": "Medium-Advanced Final Exam",
+  "level": "Medium-Advanced",
+  "order": 22,
+  "points": 1500,
+  "type": "legacy",
+  "scenario": "Advanced chain",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 8901,
+    "api": 8902,
+    "shell": 12006,
+    "vault": 12060
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "api"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "امتحان المستوى: كل خدمة ليها مصادقة مختلفة، والترتيب هو المطلوب."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Perform a full port scan of the target host to identify running services.",
+    "Examine the main web application. It appears sparse – don't trust it.",
+    "Analyze the JavaScript bundle to extract configuration details.",
+    "Access the internal API using the leaked header and key.",
+    "Enumerate the API: find endpoints that leak backup files and environment configs.",
+    "From the leaks, gather credentials, JWT secrets, and path hints.",
+    "Exploit the user lookup endpoint to extract hidden fields (secret, ssh_creds) – you may need to chain with logic bugs.",
+    "If stuck, note that the legacy flag endpoint requires a specific debug user header.",
+    "Alternatively, extract SSH credentials and pivot to the SSH service.",
+    "On SSH, escalate privileges via sudo to read the flag.",
+    "Beware of fake flags: /debug, admin profile, and backup files contain decoys."
+  ],
+  "flag_len": 31,
+  "binary_flags": [
+    "exam.db"
+  ],
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "Advanced chain"
+  ],
+  "difficulty_score": 14
+}

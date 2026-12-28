@@ -1,0 +1,61 @@
+{
+  "id": "e4_elite_exam",
+  "title": "Elite Final Exam",
+  "level": "Elite",
+  "order": 21,
+  "points": 4000,
+  "type": "native",
+  "scenario": "Northwind's wallet search answers only a match count, its coupon can be redeemed twice if you are quick, and the internal token unlocks at a balance it should never reach.",
+  "skills": [
+    "Business-Logic"
+  ],
+  "ports": {
+    "web": 0
+  },
+  "services": [
+    {
+      "name": "web",
+      "cmd": [
+        "python3",
+        "services/exam.py"
+      ],
+      "port": "web"
+    }
+  ],
+  "health": [
+    {
+      "port": "web",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "The search answers with a match count only; the keyword filter is a blocklist, not a parameterised query.",
+    "Ask the count questions: does the coupon code start with this letter? That is blind inference.",
+    "The redeem endpoint checks uses, then sleeps, then writes. Send the same coupon several times at once.",
+    "/admin/token releases the flag at a balance of 300 or more."
+  ],
+  "hint_penalty": 10,
+  "flag_len": 26,
+  "tasks": [
+    "Enumerate the wallet service on the printed port.",
+    "Recover the coupon code with the blind search.",
+    "Redeem it more than once with concurrent requests, then call /admin/token."
+  ],
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "burp",
+    "jq"
+  ],
+  "topics": [
+    "blind inference",
+    "race condition",
+    "business logic"
+  ],
+  "difficulty_score": 13
+}

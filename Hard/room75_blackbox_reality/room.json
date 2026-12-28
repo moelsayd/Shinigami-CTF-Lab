@@ -1,0 +1,85 @@
+{
+  "id": "room75_blackbox_reality",
+  "title": "Blackbox Reality Simulation",
+  "level": "Hard",
+  "order": 25,
+  "points": 2460,
+  "type": "legacy",
+  "scenario": "Full blackbox infrastructure",
+  "skills": [
+    "Recon"
+  ],
+  "ports": {
+    "proxy": 13001,
+    "auth": 13002,
+    "users": 13003,
+    "billing": 13004,
+    "legacy": 13005,
+    "worker": 13006,
+    "monitor": 13007
+  },
+  "health": [
+    {
+      "port": "proxy"
+    },
+    {
+      "port": "auth"
+    },
+    {
+      "port": "users"
+    },
+    {
+      "port": "billing"
+    },
+    {
+      "port": "legacy"
+    },
+    {
+      "port": "worker"
+    },
+    {
+      "port": "monitor"
+    }
+  ],
+  "hints": [
+    "Use User-Agent: InternalBot to see hidden endpoints.",
+    "Worker token is \"worker_admin_token\". Upload \"admin_pipeline\" to trigger flag assembly.",
+    "SSRF on /fetch bypasses localhost via decimal IP (2130706433).",
+    "Legacy Service bypass: X-Legacy-Auth: admin.",
+    "User Service IDOR: /users/profile?id=3 gives a note.",
+    "JWT secret is in /config. Forge with kid=/dev/null."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "No path is given. Start by mapping the surface.",
+    "Behavior changes based on context (User-Agent, headers). Discover the internal bot agent.",
+    "Find the JWT secret leak and exploit kid injection to become admin.",
+    "Locate the first flag piece in the admin dashboard.",
+    "Use SSRF via the proxy fetcher to reach internal services (Auth, User, Billing, Legacy).",
+    "In Auth service, use admin JWT to retrieve the second piece.",
+    "In User service, exploit IDOR to find a user with a note containing the third piece.",
+    "In Billing service, exploit the refund logic to audit transactions, and use a specific header to get the final piece.",
+    "Discover the Legacy service and bypass its authentication via a malformed header.",
+    "The Worker service can be accessed only after discovering its token (hardcoded). Upload \"admin_pipeline\" and retrieve the memory to see the assembled flag.",
+    "Combine pieces from multiple services to construct the full flag.",
+    "The monitoring service contains only fake logs and a decoy flag.",
+    "Many responses are misleading; correlation is key."
+  ],
+  "flag_len": 36,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "apktool",
+    "jwt tool",
+    "netcat"
+  ],
+  "topics": [
+    "Full blackbox infrastructure"
+  ],
+  "difficulty_score": 15
+}

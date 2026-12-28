@@ -1,0 +1,48 @@
+{
+  "id": "room21_jwt_auth",
+  "title": "Weak JWT",
+  "level": "Medium",
+  "order": 3,
+  "points": 436,
+  "type": "legacy",
+  "scenario": "Token forgery",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 6062
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Paste the token into jwt.io, change the payload, and set the secret to \"admin\".",
+    "Use curl -X POST http://localhost:6062/login -d \"username=guest&password=guest\"",
+    "Access /flag with: curl -H \"Authorization: Bearer <new_token>\" http://localhost:6062/flag"
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Login to the service at /login using username=guest and password=guest.",
+    "Capture the JWT token from the response.",
+    "Decode the token (base64) and identify the \"role\" field.",
+    "Change \"role\": \"user\" to \"admin\" and re-sign the token using the secret key \"admin\" (HS256).",
+    "Send the modified token to /flag in the Authorization header to retrieve the flag."
+  ],
+  "flag_len": 20,
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 1,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Token forgery"
+  ],
+  "difficulty_score": 4
+}

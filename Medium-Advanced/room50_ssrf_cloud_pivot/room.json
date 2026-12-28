@@ -1,0 +1,60 @@
+{
+  "id": "room50_ssrf_cloud_pivot",
+  "title": "SSRF → Cloud Pivot",
+  "level": "Medium-Advanced",
+  "order": 14,
+  "points": 1233,
+  "type": "legacy",
+  "scenario": "Metadata abuse",
+  "skills": [
+    "Cloud"
+  ],
+  "ports": {
+    "web": 8401,
+    "metadata": 8402,
+    "api": 8403
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "metadata"
+    },
+    {
+      "port": "api"
+    }
+  ],
+  "hints": [
+    "The SSRF filter blocks \"127.0.0.1\" but not its decimal form \"2130706433\" or hex \"0x7f000001\".",
+    "The metadata endpoint is at port 8402 (discoverable through the SSRF).",
+    "Admin API login: POST /api/login with {\"username\":\"admin\",\"password\":\"Sup3rS3cr3tMetadataP@ss\"}.",
+    "After login, use the token to POST /api/users with a NoSQL filter like {\"username\":{\"$ne\":\"\"}} to dump all users, or {\"flag\":{\"$regex\":\".*\"}} to find the flag."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the target network: discover all available services running on non-standard ports.",
+    "Investigate the main web application. Find the URL fetching functionality and understand its filtering.",
+    "Bypass the localhost filter using alternative IP representations (decimal, hex, 127.1, etc.).",
+    "Access the internal metadata service to retrieve credentials and note the hint about another internal API.",
+    "Use the obtained credentials to authenticate to the internal admin API.",
+    "Abuse the NoSQL injection vulnerability in the admin API to dump all documents and extract the real flag.",
+    "Ignore all fake flags that appear in debug pages and metadata."
+  ],
+  "flag_len": 24,
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "Metadata abuse"
+  ],
+  "difficulty_score": 10
+}

@@ -1,0 +1,66 @@
+{
+  "id": "room61_inconsistent_files",
+  "title": "Inconsistent File Access",
+  "level": "Hard",
+  "order": 6,
+  "points": 1700,
+  "type": "legacy",
+  "scenario": "Padding Oracle",
+  "skills": [
+    "Crypto"
+  ],
+  "ports": {
+    "web": 9601,
+    "oracle": 9602,
+    "shell": 12007,
+    "vault": 12070
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "oracle"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "That is a classic padding oracle: recover the plaintext byte by byte, one block at a time.",
+    "The plaintext is the vault token; send it to vault.url as X-Vault-Token.",
+    "POST base64(iv+ciphertext) to the oracle /decrypt with X-API-Key; 403 means bad padding, 200 means valid padding.",
+    "/config leaks the oracle API key; /api/file?file=flag.txt.enc returns the encrypted token (the /download route blocks it)."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Locate every service running on the target host.",
+    "Identify the main web server. Look for inconsistencies in file access between different endpoints.",
+    "Access the encrypted flag file through the unprotected API path.",
+    "Obtain the API key for the internal decryption service from the web server configuration.",
+    "Send a known ciphertext to the oracle to understand its response behavior regarding padding errors.",
+    "Exploit the Padding Oracle vulnerability to decrypt the flag step by step (e.g., using a custom script or tool like `padbuster`).",
+    "Alternatively, use leaked SSH credentials to log into the SSH server and escalate privileges via sudo.",
+    "Never trust a page that shows a flag directly – several decoys are placed."
+  ],
+  "flag_len": 24,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 1,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "Padding Oracle"
+  ],
+  "difficulty_score": 8
+}

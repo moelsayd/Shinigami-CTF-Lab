@@ -1,0 +1,46 @@
+{
+  "id": "room2_service_fingerprint",
+  "title": "Service Fingerprinting",
+  "level": "Easy",
+  "order": 2,
+  "points": 118,
+  "type": "legacy",
+  "scenario": "TCP service discovery",
+  "skills": [
+    "Network"
+  ],
+  "ports": {
+    "web": 9001
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The banner mentions a \"backup service\". Try typing HELP and pressing Enter.",
+    "One of the commands reveals the flag directly.",
+    "The service runs on port 9001. Use `nc 127.0.0.1 9001`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the localhost to discover the open TCP port (9001).",
+    "Connect to the service using netcat (nc) and observe the banner.",
+    "Interact with the service and discover hidden commands (try HELP).",
+    "Use the appropriate command to retrieve the flag."
+  ],
+  "flag_len": 30,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "TCP service discovery"
+  ],
+  "difficulty_score": 9
+}

@@ -1,0 +1,50 @@
+{
+  "id": "room23_env_exposure",
+  "title": "Exposed .env",
+  "level": "Medium",
+  "order": 5,
+  "points": 473,
+  "type": "legacy",
+  "scenario": "Sensitive config leaks",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 6064
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "A common framework configuration file starts with a dot and is often named after the environment.",
+    "Use a wordlist that includes filenames like .env, .git/config, .htaccess.",
+    "Try requesting /.env directly – sometimes the simplest things work."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Perform directory brute‑forcing on the target (port 6064) – think beyond standard paths.",
+    "Look for common configuration files that developers often forget to protect.",
+    "Once discovered, read the sensitive file to extract the flag."
+  ],
+  "flag_len": 19,
+  "binary_flags": [
+    "target/.env"
+  ],
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "legacy_flag": "THM{dot_env_leaked}",
+  "topics": [
+    "Sensitive config leaks"
+  ],
+  "difficulty_score": 8
+}

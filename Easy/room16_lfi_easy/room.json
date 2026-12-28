@@ -1,0 +1,44 @@
+{
+  "id": "room16_lfi_easy",
+  "title": "LFI Easy",
+  "level": "Easy",
+  "order": 16,
+  "points": 365,
+  "type": "legacy",
+  "scenario": "Path traversal",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 4040
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "المدخل بياخد اسم صفحة؛ السؤال هل الخدمة بتحترم حدود المجلد اللي بتقرا منه."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Identify the web service on port 4040.",
+    "Interact with the /view endpoint (e.g., /view?page=home).",
+    "Test for Local File Inclusion by using path traversal payloads (e.g., ../secret/flag.txt).",
+    "Retrieve the flag file from outside the templates directory."
+  ],
+  "flag_len": 18,
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Path traversal"
+  ],
+  "difficulty_score": 8
+}

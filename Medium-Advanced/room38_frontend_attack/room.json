@@ -1,0 +1,54 @@
+{
+  "id": "room38_frontend_attack",
+  "title": "Frontend Attack Surface",
+  "level": "Medium-Advanced",
+  "order": 2,
+  "points": 833,
+  "type": "legacy",
+  "scenario": "JS config leaks",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 7081
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Try search?id=1 UNION SELECT data FROM secrets-- for the flag.",
+    "Look at /robots.txt and the loaded JavaScript files.",
+    "Inside /static/app.js, find window.__CONFIG__ and a developer comment.",
+    "The admin panel is at /super/secret/panel, credentials are admin:React2024!"
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Map the web server: find open ports, add to /etc/hosts if needed.",
+    "Enumerate the JavaScript files. Hidden configuration often leaks in window objects.",
+    "Discover the admin panel path and the developer credentials left in comments.",
+    "Access the admin panel, login, and explore the search function.",
+    "Exploit the SQL injection in the search to retrieve the final flag.",
+    "Beware of the fake secret page – it’s a decoy."
+  ],
+  "flag_len": 21,
+  "binary_flags": [
+    "users.db"
+  ],
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "JS config leaks"
+  ],
+  "difficulty_score": 6
+}

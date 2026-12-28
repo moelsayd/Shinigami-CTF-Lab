@@ -1,0 +1,47 @@
+{
+  "id": "room17_adb_sim",
+  "title": "Open ADB Port",
+  "level": "Easy",
+  "order": 17,
+  "points": 382,
+  "type": "legacy",
+  "scenario": "Android shell access",
+  "skills": [
+    "Mobile"
+  ],
+  "ports": {
+    "web": 5555
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The service responds to the command 'shell'.",
+    "Once in the shell, try `cat /sdcard/flag.txt`.",
+    "Use `nmap -sV localhost` or simply `nc 127.0.0.1 5555`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost to find open port 5555.",
+    "Identify the service as Android Debug Bridge (ADB) using its banner.",
+    "Connect to the service via netcat or ADB client.",
+    "Execute the 'shell' command to obtain a pseudo-shell.",
+    "Inside the shell, read the flag from /sdcard/flag.txt."
+  ],
+  "flag_len": 18,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Android shell access"
+  ],
+  "difficulty_score": 10
+}

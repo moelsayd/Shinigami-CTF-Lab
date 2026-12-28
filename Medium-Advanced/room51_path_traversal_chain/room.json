@@ -1,0 +1,53 @@
+{
+  "id": "room51_path_traversal_chain",
+  "title": "Traversal → System Exposure",
+  "level": "Medium-Advanced",
+  "order": 15,
+  "points": 1267,
+  "type": "legacy",
+  "scenario": "Config extraction",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 8501,
+    "api": 8502
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "api"
+    }
+  ],
+  "hints": [
+    "المسار اللي بتقراه الخدمة هو المدخل؛ فكّر في اتجاه واحد للخلف مش قفزة."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the target system to locate all active services. No ports are given to you.",
+    "Explore the web server functionality. A download feature exists but is restricted.",
+    "Exploit the Path Traversal vulnerability to read sensitive system files (e.g., /etc/passwd, /app/config.yml).",
+    "From the configuration file, extract credentials and the location of an internal Admin API.",
+    "Authenticate to the Admin API using the stolen credentials.",
+    "The Admin API appears resistant to traditional SQLi, but a deeper inspection reveals it's a NoSQL-type database. Exploit the NoSQL Injection to extract the real application flag.",
+    "Be cautious of fake files and directories designed to mislead you."
+  ],
+  "flag_len": 24,
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "Config extraction"
+  ],
+  "difficulty_score": 9
+}

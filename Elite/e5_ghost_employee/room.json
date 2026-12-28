@@ -1,0 +1,54 @@
+{
+  "id": "e5_ghost_employee",
+  "title": "Ghost Employee",
+  "level": "Elite",
+  "order": 6,
+  "points": 2875,
+  "type": "legacy",
+  "scenario": "Someone left the company in March. Their directory entry is still there, and so is the key the offboarding forgot.",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "directory": 14021,
+    "legacy": 14022
+  },
+  "health": [
+    {
+      "port": "directory"
+    },
+    {
+      "port": "legacy"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "The directory lists status per person. Sort by it before you read anything else.",
+    "A departed employee's profile points at the offboarding document. The docs are public.",
+    "One key in the document is still live; the other one you will find is revoked. Try /whoami first, then /export."
+  ],
+  "tasks": [
+    "Map the directory and the legacy API.",
+    "Find who is no longer with the company.",
+    "Read the offboarding document for the account they left behind.",
+    "Test the key you found and find out what role it still holds.",
+    "Pull the export it is allowed to read."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "topics": [
+    "recon",
+    "identity",
+    "stale trust"
+  ],
+  "difficulty_score": 10
+}

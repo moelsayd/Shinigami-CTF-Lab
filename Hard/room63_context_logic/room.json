@@ -1,0 +1,63 @@
+{
+  "id": "room63_context_logic",
+  "title": "Conditional Logic Injection",
+  "level": "Hard",
+  "order": 8,
+  "points": 1780,
+  "type": "legacy",
+  "scenario": "YAML deserialization",
+  "skills": [
+    "Binary"
+  ],
+  "ports": {
+    "web": 9801,
+    "yaml": 9802,
+    "shell": 9803,
+    "vault": 9804
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "yaml"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "المدخل بيتحوّل لحاجة تانية عند الخدمة؛ شوف نوع البيانات اللي بتتقبل."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan all ports on the target host to locate services.",
+    "Access the web application. Log in with default credentials.",
+    "Notice the user lookup feature. It blocks direct \"admin\" queries – but can you bypass it using HTTP Parameter Pollution?",
+    "Change your User-Agent to \"InternalBot/1.0\" and revisit the debug page to uncover hidden information.",
+    "Use the obtained API key to access the internal YAML processing service.",
+    "Exploit the insecure YAML deserialization to achieve remote code execution and read the root flag.",
+    "Alternatively, use SSH with discovered credentials for privilege escalation.",
+    "Beware of multiple fake flags throughout the system."
+  ],
+  "flag_len": 20,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "YAML deserialization"
+  ],
+  "difficulty_score": 11
+}

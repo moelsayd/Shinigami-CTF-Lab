@@ -1,0 +1,55 @@
+{
+  "id": "room36_medium_final",
+  "title": "Medium Final Exam",
+  "level": "Medium",
+  "order": 23,
+  "points": 800,
+  "type": "legacy",
+  "scenario": "Full enterprise chain",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 6088,
+    "ssh": 6089
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "ssh"
+    }
+  ],
+  "hints": [
+    "امتحان المستوى: ابدأ من السطح الأمامي وامشي ورا اللي بيسرّبه خطوة خطوة."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost: find web (6088) and SSH (6089).",
+    "Enumerate web: gobuster, JS analysis, robots.txt, hidden endpoints.",
+    "Exploit SQLi on /api/v1/data to extract information.",
+    "Access /internal/console and /backup/dev-config.old to gather credentials.",
+    "Use leaked creds to login to web admin panel and test command execution.",
+    "(Metasploit) Exploit the web command injection using `exploit/multi/http/exec` with captured cookie.",
+    "Connect to SSH as `limited` with leaked password.",
+    "(Metasploit) Use `auxiliary/scanner/ssh/ssh_login` and `exploit/multi/ssh/sshexec` to run commands.",
+    "Perform privilege escalation on SSH via `sudo find` to read /root/flag.txt.",
+    "Submit the final flag with: labctl submit room36_medium_final <flag>"
+  ],
+  "flag_len": 32,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Full enterprise chain"
+  ],
+  "difficulty_score": 14
+}

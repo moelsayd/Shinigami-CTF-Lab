@@ -1,0 +1,52 @@
+{
+  "id": "room28_password_reuse",
+  "title": "Password Reuse + Pivoting",
+  "level": "Medium",
+  "order": 10,
+  "points": 564,
+  "type": "legacy",
+  "scenario": "Credential reuse",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 6070,
+    "tcp": 6071
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "tcp"
+    }
+  ],
+  "hints": [
+    "The password for the web admin is \"admin123\".",
+    "The JWT secret is \"secret123\". Use jwt.io or Python to change the role to \"admin\".",
+    "The TCP service on port 6071 uses the same admin password. Try `LIST` and `READ flag.txt` after login."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Investigate the web service at port 6070. Log in with common credentials (admin:admin123).",
+    "Capture and decode the JWT token. Notice the weak signing secret (secret123).",
+    "Modify the JWT role to \"admin\" to read the admin notes – discover a clue about another service.",
+    "Connect to the internal TCP service at port 6071 and try the same credentials.",
+    "Execute the `READ flag.txt` command on the TCP service to retrieve the flag."
+  ],
+  "flag_len": 25,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Credential reuse"
+  ],
+  "difficulty_score": 12
+}

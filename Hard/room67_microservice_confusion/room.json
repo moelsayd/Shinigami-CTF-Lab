@@ -1,0 +1,63 @@
+{
+  "id": "room67_microservice_confusion",
+  "title": "Microservice Identity Confusion",
+  "level": "Hard",
+  "order": 12,
+  "points": 1940,
+  "type": "legacy",
+  "scenario": "JWT kid injection",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 10201,
+    "api": 10202,
+    "shell": 10203,
+    "vault": 10230
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "api"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "خدمتين بيتحققوا من نفس التوكن بطريقتين؛ الفرق بينهم هو الباب."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the target to discover three services on non-standard ports.",
+    "Inspect the main web application. Log in and note the JWT token structure.",
+    "Locate configuration files that hint at an internal service with JWT kid injection.",
+    "Craft a JWT with `kid=/dev/null` (empty secret) and `role=admin`. Sign it with an empty string.",
+    "Use the proxy feature on the main dashboard (simulated HTTP request smuggling) to forward a raw HTTP request directly to the internal service, including your forged token.",
+    "Access the internal admin endpoint through the smuggled request to retrieve the real flag.",
+    "Alternatively, use the SSH service with discovered credentials for privilege escalation.",
+    "Beware of fake flags in debug pages and other decoy locations."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "JWT kid injection"
+  ],
+  "difficulty_score": 11
+}

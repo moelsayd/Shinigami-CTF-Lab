@@ -1,0 +1,38 @@
+{
+  "room1_web_enum": ["Web"], "room2_service_fingerprint": ["Network"], "room3_hidden_dir": ["Web"],
+  "room4_weak_login": ["Identity"], "room5_info_leak": ["Web"], "room6_robots": ["Web"],
+  "room7_cmd_inj": ["Web"], "room8_open_dir": ["Web"], "room9_api_manip": ["Web"],
+  "room10_weak_ssh": ["Identity"], "room11_hint_leak": ["Web"], "room12_git_exposure": ["Web"],
+  "room13_combo_exploit": ["Web"], "room14_backup_hunt": ["Recon"], "room15_header_leak": ["Web"],
+  "room16_lfi_easy": ["Web"], "room17_adb_sim": ["Mobile"], "room18_final_exam": ["Web"],
+
+  "room19_multi_leak": ["Web"], "room20_js_hidden_admin": ["Web"], "room21_jwt_auth": ["Identity"],
+  "room22_combo_attack": ["Web"], "room23_env_exposure": ["Web"], "room24_mass_assignment": ["Identity"],
+  "room25_blind_enum": ["Web"], "room26_file_upload": ["Web"], "room27_internal_api": ["Identity"],
+  "room28_password_reuse": ["Identity"], "room29_real_chain": ["Network"], "room30_chained_exploit": ["Network"],
+  "room31_ssrf_internal": ["Web"], "room32_path_traversal": ["Web"], "room33_race_login": ["Business-Logic"],
+  "room34_full_pentest": ["Network"], "room35_insecure_apk": ["Mobile"], "room36_medium_final": ["Web"],
+
+  "room37_shadow_leak": ["Web"], "room38_frontend_attack": ["Web"], "room39_jwt_boundary_break": ["Identity"],
+  "room40_api_expansion": ["Web"], "room41_cloud_misconfig": ["Cloud"], "room42_business_logic": ["Business-Logic"],
+  "room43_blind_inference": ["Web"], "room44_file_upload_rce": ["Web"], "room45_dev_endpoints": ["Web"],
+  "room46_cross_service_reuse": ["Identity"], "room47_true_pivot": ["Network"], "room48_full_pentest_chain": ["Crypto"],
+  "room49_logic_exploitation": ["Identity"], "room50_ssrf_cloud_pivot": ["Cloud"], "room51_path_traversal_chain": ["Web"],
+  "room52_race_idor_bypass": ["Business-Logic"], "room53_adb_api_bypass": ["Mobile"], "room54_capstone": ["Web"],
+  "room55_final_exam": ["Web"],
+
+  "room56_hard_partial_exposure": ["Binary"], "room57_auth_drift": ["Identity"], "room58_token_desync": ["Web"],
+  "room59_ghost_endpoints": ["Web"], "room60_logic_conflicts": ["Business-Logic"], "room61_inconsistent_files": ["Crypto"],
+  "room62_race_upload": ["Business-Logic"], "room63_context_logic": ["Binary"], "room64_async_exploit": ["Cloud"],
+  "room65_shadow_api": ["Web"], "room66_pre_exam": ["Binary"], "room67_microservice_confusion": ["Identity"],
+  "room68_internal_graph": ["Network"], "room69_race_logic": ["Business-Logic"], "room70_permission_failure": ["Identity"],
+  "room71_enterprise_pentest": ["Crypto"], "room72_adb_escape": ["Mobile"], "room73_final_exam": ["Network"],
+  "room74_android_enterprise": ["Mobile"], "room75_blackbox_reality": ["Recon"], "room80_capstone_final": ["Identity"],
+
+  "e1_alias_graphql": ["Web"], "e2_double_spend": ["Business-Logic"], "e3_quiet_ledger": ["Web"],
+  "e4_elite_exam": ["Business-Logic"], "bb05_ci_ghost_pipeline": ["Supply-Chain"], "bb06_corp_chat_leak": ["Recon"],
+  "e5_ghost_employee": ["Identity"], "e6_forgotten_slides": ["Recon"], "e7_dns_graveyard": ["Network"],
+  "e8_js_archaeology": ["Web"], "e9_canarycorp": ["Defense-Ops"], "e10_build_leak": ["Supply-Chain"],
+  "e11_pattern_mining": ["Identity"], "e12_noise_hell": ["Defense-Ops"], "e13_cloud_footprint": ["Cloud"],
+  "e14_cert_time_machine": ["Network"], "e15_blackglass": ["Recon"], "e16_shadow_board": ["Identity"]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "bin02_vm_bytecode",
+  "title": "Four-Byte Records",
+  "level": "Hard",
+  "order": 16,
+  "points": 2100,
+  "type": "legacy",
+  "scenario": "A verifier runs a bytecode file of four-byte records and unlocks a console when the input matches.",
+  "skills": [
+    "Binary"
+  ],
+  "ports": {
+    "web": 9411,
+    "api": 9412
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "Records are four bytes: opcode, index, xor key, expected byte.",
+    "Invert the check: expected byte XOR key gives the input character at that index.",
+    "The verifier serves the program it runs at `/vm.bin`.",
+    "The console wants the verifier session in `X-Vm-Session`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Fetch the bytecode blob.",
+    "Split it into records and identify the opcodes.",
+    "Rebuild the accepted input from the CHECK records.",
+    "Use the session against the console."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "xxd"
+  ],
+  "topics": [
+    "bytecode reversing",
+    "custom VM"
+  ],
+  "difficulty_score": 10
+}

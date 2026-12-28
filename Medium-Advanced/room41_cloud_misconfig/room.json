@@ -1,0 +1,58 @@
+{
+  "id": "room41_cloud_misconfig",
+  "title": "Cloud Misconfiguration",
+  "level": "Medium-Advanced",
+  "order": 5,
+  "points": 933,
+  "type": "legacy",
+  "scenario": "AWS key abuse",
+  "skills": [
+    "Cloud"
+  ],
+  "ports": {
+    "web": 7084,
+    "storage": 7085
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "storage"
+    }
+  ],
+  "hints": [
+    "فيه سر مكشوف بيوقّع طلبات خدمة تخزين؛ شوف هو بيحمي إيه بالظبط."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost for open ports: find web (7084) and internal storage (7085).",
+    "Enumerate the web server: discover /.env and robots.txt.",
+    "Extract cloud credentials and storage endpoint from .env.",
+    "Access the storage service at the internal endpoint. Authentication is required.",
+    "Understand the authentication: it expects a signature header based on HMAC-SHA256.",
+    "Construct the signature using the leaked secret key, date, and request method.",
+    "List objects in the bucket and retrieve the flag object.",
+    "Ignore the fake flag present in the .env file and the fake-flag.txt object."
+  ],
+  "flag_len": 25,
+  "binary_flags": [
+    "storage.db"
+  ],
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "legacy_flag": "THM{cl0ud_m1sc0nf1g_l34k}",
+  "topics": [
+    "AWS key abuse"
+  ],
+  "difficulty_score": 9
+}

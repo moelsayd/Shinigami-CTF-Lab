@@ -1,0 +1,54 @@
+{
+  "id": "bin01_pyc_reverse",
+  "title": "Compiled License Gate",
+  "level": "Medium-Advanced",
+  "order": 21,
+  "points": 1467,
+  "type": "legacy",
+  "scenario": "A license gate loads its check from a compiled module, and the gate serves that module for review.",
+  "skills": [
+    "Binary"
+  ],
+  "ports": {
+    "web": 9401,
+    "api": 9402
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "A pyc is a 16-byte header followed by marshalled code; you do not need a decompiler.",
+    "The gate publishes the compiled module it loads at `/static/license.pyc`.",
+    "Load the code object with `marshal` and walk `co_consts`, then disassemble the check function.",
+    "The accepted key issues `session=`; the report API wants it in `X-License-Session`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Fetch the compiled module.",
+    "Parse the header and load the code object.",
+    "Read the constants and the comparison inside the check function.",
+    "Present the key and use the session."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "pyc parsing",
+    "constant extraction"
+  ],
+  "difficulty_score": 9
+}

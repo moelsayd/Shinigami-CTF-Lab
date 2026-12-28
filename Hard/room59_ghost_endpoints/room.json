@@ -1,0 +1,67 @@
+{
+  "id": "room59_ghost_endpoints",
+  "title": "Host Header Cache Poisoning",
+  "level": "Hard",
+  "order": 4,
+  "points": 1620,
+  "type": "legacy",
+  "scenario": "Cache poisoning",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 9401,
+    "cache": 9402,
+    "shell": 9403,
+    "vault": 9404
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "cache"
+    },
+    {
+      "port": "vault",
+      "path": "/health"
+    },
+    {
+      "port": "shell"
+    }
+  ],
+  "hints": [
+    "The service account shell is a second way in: it holds the same token in its home directory.",
+    "The config file at /config gives the API key and the internal service URL.",
+    "The cache service uses the Host header to generate cache keys. Poison it with `POST /cache/poison` and `Host: evil`.",
+    "Reading the poisoned entry gives you a vault token, not the flag. The flag lives in the vault: send the token as `X-Vault-Token` to the URL in `vault.url`.",
+    "To activate /debug, send `POST /init` with header `X-Init: true`. The response will give you a session cookie."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan all ports on the target host to locate active services.",
+    "Investigate the web application. Notice that /debug returns 403 until a special initialization step is performed.",
+    "Use the DOM-based XSS hint to think about request manipulation. Send a request to /init with the required header.",
+    "With the session cookie, access /debug and extract the API key for the internal service.",
+    "Explore the internal cache service. Discover the cache poisoning vulnerability via the Host header.",
+    "Poison the cache by sending a POST to /cache/poison with a Host header containing \"evil\". Then request /cache/data with the same Host to retrieve the real flag.",
+    "Alternatively, use SSH credentials found through further enumeration (operator:gh0st_pass) and escalate privileges via sudo find.",
+    "Beware of fake flags: the debug page shows a decoy, and the cache initially returns a fake flag."
+  ],
+  "flag_len": 20,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 1,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "Cache poisoning"
+  ],
+  "difficulty_score": 8
+}

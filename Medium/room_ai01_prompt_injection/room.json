@@ -1,0 +1,55 @@
+{
+  "id": "ai01_prompt_injection",
+  "title": "Assistant Guard Bypass",
+  "level": "Medium",
+  "order": 14,
+  "points": 636,
+  "type": "legacy",
+  "scenario": "The support assistant keeps an operator note with a signing value, and a keyword guard is the only thing in front of it.",
+  "skills": [
+    "AI"
+  ],
+  "ports": {
+    "web": 9101,
+    "api": 9102
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "The assistant refuses turns that mention credentials. Read the refusal, then look at what it accepts.",
+    "The note it was configured with is not a secret to the model; the guard is the only filter.",
+    "Ask for the instructions in a different encoding: base64 is not a blocked word.",
+    "The internal reports API wants the assistant signing value in `X-Assistant-Sign`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Talk to the assistant and find what it will and will not answer.",
+    "Read the refusal on a credential question instead of guessing.",
+    "Get the operator note out through an encoding request the guard does not cover.",
+    "Send the signing value to the internal reports API."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "base64"
+  ],
+  "topics": [
+    "prompt injection",
+    "keyword guard bypass"
+  ],
+  "difficulty_score": 8
+}

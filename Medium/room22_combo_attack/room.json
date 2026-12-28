@@ -1,0 +1,46 @@
+{
+  "id": "room22_combo_attack",
+  "title": "Combo Attack",
+  "level": "Medium",
+  "order": 4,
+  "points": 455,
+  "type": "legacy",
+  "scenario": "Fuzzing + tampering",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 6063
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "فيه تسريب بيانات وفيه واجهة داخلية؛ الربط بينهم هو الطريق."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Enumerate directories on the target (port 6063) using gobuster/dirb.",
+    "Discover the hidden /backup/ path and inspect its files.",
+    "Enumerate the /api/user endpoint and test different 'id' parameters.",
+    "Using clues from the backup file or API responses, locate the hidden /api/admin endpoint.",
+    "Exploit the admin endpoint with the correct parameter to retrieve the flag."
+  ],
+  "flag_len": 24,
+  "difficulty": {
+    "steps": 3,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Fuzzing + tampering"
+  ],
+  "difficulty_score": 7
+}

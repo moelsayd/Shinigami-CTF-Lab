@@ -1,0 +1,62 @@
+{
+  "id": "room53_adb_api_bypass",
+  "title": "ADB + Burp + JWT",
+  "level": "Medium-Advanced",
+  "order": 17,
+  "points": 1333,
+  "type": "legacy",
+  "scenario": "Mobile/API chaining",
+  "skills": [
+    "Mobile"
+  ],
+  "ports": {
+    "api": 8701,
+    "adb": 8702
+  },
+  "health": [
+    {
+      "port": "api"
+    },
+    {
+      "port": "adb"
+    }
+  ],
+  "hints": [
+    "After obtaining the JWT secret, modify the token (alg=none) and set role=admin.",
+    "In the admin user search, try: {\"secret\":{\"$regex\":\".*\"}} to find users with non-empty secrets.",
+    "Use `echo \"pull /data/app/base.apk\" | nc 127.0.0.1 8702 > base.apk` to download the APK.",
+    "Run `unzip -p base.apk classes.dex | strings` to find the JWT secret and API URL.",
+    "Or use /api/profile?user_id=3 to directly view flagholder's profile."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the target range to find two hidden services.",
+    "One service is an ADB simulator. Pull the base APK and analyze its strings (or use the APK tool).",
+    "Extract the JWT secret and API endpoint from the APK.",
+    "Access the API service. Intercept traffic using Burp Suite (or curl) to examine the JWT.",
+    "Login as guest/guest, capture the JWT, and modify it using the stolen secret to elevate privileges (role=admin, or alg=none).",
+    "With admin access, use the NoSQL-like injection in the user search endpoint to bypass filters and dump all users.",
+    "Alternatively, use the IDOR vulnerability in /api/profile?user_id= to read other users' secrets.",
+    "Retrieve the real flag from a user other than admin.",
+    "Ignore the fake flag in the debug page and the admin profile."
+  ],
+  "flag_len": 28,
+  "simulated": true,
+  "simulation_note": "The mobile API and its auth bypass are real; the adb shell in front of it is simulated.",
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "Mobile",
+    "API chaining"
+  ],
+  "difficulty_score": 9
+}

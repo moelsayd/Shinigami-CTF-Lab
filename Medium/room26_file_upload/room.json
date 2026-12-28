@@ -1,0 +1,48 @@
+{
+  "id": "room26_file_upload",
+  "title": "Upload + SQLi → RCE",
+  "level": "Medium",
+  "order": 8,
+  "points": 527,
+  "type": "legacy",
+  "scenario": "Chained exploitation",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 6068
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The admin file has a .py extension – it runs automatically when accessed.",
+    "You can upload your own .py script, but the flag is only readable via the pre-uploaded admin file (the flag file is restricted).",
+    "Try /files?user=admin' OR '1'='1 to see all entries."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Locate the file upload feature on the web service (port 6068).",
+    "Upload a Python script (.py file) – the server has no file type restriction.",
+    "Visit the /files?user=anonymous page and note that file names are hidden behind random strings.",
+    "Exploit the SQL injection in the user parameter to reveal all uploaded files, including admin’s backdoor.",
+    "Execute the revealed admin .py file via the /uploads/ endpoint to retrieve the flag."
+  ],
+  "flag_len": 20,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Chained exploitation"
+  ],
+  "difficulty_score": 10
+}

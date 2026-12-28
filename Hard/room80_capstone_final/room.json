@@ -1,0 +1,62 @@
+{
+  "id": "room80_capstone_final",
+  "title": "Hard Final Exam",
+  "level": "Hard",
+  "order": 26,
+  "points": 2500,
+  "type": "native",
+  "scenario": "A device gateway issues a signed token, trusts an unsigned one just as much, and exposes every device record by id. The last flag needs the admin role and the ops device's install code at the same time.",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "web": 0
+  },
+  "services": [
+    {
+      "name": "web",
+      "cmd": [
+        "python3",
+        "services/gateway.py"
+      ],
+      "port": "web"
+    }
+  ],
+  "health": [
+    {
+      "port": "web",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "The verifier accepts alg=none, so you can write your own admin token with no signature.",
+    "POST /api/login with ops / ops2024 returns a signed token; read its header.",
+    "/api/device?user_id=2 is an IDOR: it returns the ops device record, install code included.",
+    "/api/flag wants an admin token and the X-Install-Code header together."
+  ],
+  "hint_penalty": 10,
+  "flag_len": 28,
+  "tasks": [
+    "Log in as ops and inspect the token header.",
+    "Forge an admin token with alg=none.",
+    "Walk the device API to the ops install code, then call /api/flag with both."
+  ],
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "python3",
+    "apktool",
+    "jwt tool",
+    "netcat"
+  ],
+  "topics": [
+    "JWT alg confusion",
+    "IDOR",
+    "access control"
+  ],
+  "difficulty_score": 14
+}

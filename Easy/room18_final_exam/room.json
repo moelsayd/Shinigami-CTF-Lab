@@ -1,0 +1,47 @@
+{
+  "id": "room18_final_exam",
+  "title": "Easy Final Exam",
+  "level": "Easy",
+  "order": 18,
+  "points": 400,
+  "type": "legacy",
+  "scenario": "Multi-step compromise",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 8888
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "Read main.js carefully – it contains a hardcoded path.",
+    "The dev notes mention a password and a different login path.",
+    "Check the /assets/ folder for JS files."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Recon the target at http://localhost:8888 (nmap, gobuster).",
+    "Investigate JavaScript files for hidden endpoints.",
+    "Follow the trail of developer notes to discover the real login.",
+    "Use the leaked credentials to access the secure area and retrieve the flag.",
+    "* Remember: brute-forcing = you failed the mental test, even if you get the flag."
+  ],
+  "flag_len": 31,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "Multi-step compromise"
+  ],
+  "difficulty_score": 14
+}

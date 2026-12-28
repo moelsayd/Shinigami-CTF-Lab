@@ -1,0 +1,54 @@
+{
+  "id": "ai03_tool_abuse",
+  "title": "Agent Tool Escape",
+  "level": "Medium-Advanced",
+  "order": 18,
+  "points": 1367,
+  "type": "legacy",
+  "scenario": "An agent exposes a log-reading tool; the tool builds a shell command from the argument.",
+  "skills": [
+    "AI"
+  ],
+  "ports": {
+    "web": 9121,
+    "api": 9122
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "The command is built with a shell. A newline ends one command and starts another.",
+    "The agent key lives in `keys/agent.key` next to the tool host.",
+    "The index API takes the key in `X-Agent-Key`.",
+    "The tool guard rejects `;`, `|`, `&&` and backticks. Read the rejection and ask what it does not cover."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Call the tool normally and read its output.",
+    "Find the characters the guard rejects.",
+    "Send an argument that survives the guard and runs a second command.",
+    "Use the recovered agent key on the index API."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "agent tool abuse",
+    "command injection"
+  ],
+  "difficulty_score": 9
+}

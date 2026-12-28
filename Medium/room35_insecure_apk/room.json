@@ -1,0 +1,55 @@
+{
+  "id": "room35_insecure_apk",
+  "title": "Insecure APK Analysis",
+  "level": "Medium",
+  "order": 21,
+  "points": 764,
+  "type": "legacy",
+  "scenario": "Android credential extraction",
+  "skills": [
+    "Mobile"
+  ],
+  "ports": {
+    "web": 9999,
+    "adb": 5556
+  },
+  "health": [
+    {
+      "port": "web"
+    },
+    {
+      "port": "adb"
+    }
+  ],
+  "hints": [
+    "The APK contains an admin login endpoint and credentials.",
+    "Try `echo \"pull /data/app/base.apk\" | nc 127.0.0.1 5556 > base.apk` to download.",
+    "Use `unzip -p base.apk classes.dex | strings` or `jadx` to look for URLs."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost for open ports. Find ADB (5556) and an unknown web service (9999).",
+    "Connect to the ADB sim and pull the base APK (e.g., `adb pull /data/app/base.apk` or via `nc`).",
+    "Analyze the APK using tools such as jadx, apktool, or simple `strings` and `unzip`.",
+    "Discover hidden credentials and an internal endpoint from the APK strings.",
+    "Access the internal web admin panel, authenticate, and obtain the flag.",
+    "Beware of fake flags and misleading files."
+  ],
+  "flag_len": 20,
+  "simulated": true,
+  "simulation_note": "The APK is real and the secret service runs; the device shell is simulated (no emulator on Termux).",
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "browser",
+    "devtools"
+  ],
+  "topics": [
+    "Android credential extraction"
+  ],
+  "difficulty_score": 12
+}

@@ -1,0 +1,57 @@
+{
+  "id": "room40_api_expansion",
+  "title": "API Surface Expansion",
+  "level": "Medium-Advanced",
+  "order": 4,
+  "points": 900,
+  "type": "legacy",
+  "scenario": "API fuzzing",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "api": 7083
+  },
+  "health": [
+    {
+      "port": "api"
+    }
+  ],
+  "hints": [
+    "Create a JWT with header {\"alg\":\"HS256\",\"typ\":\"JWT\"}, payload {\"role\":\"admin\"} and sign with that secret.",
+    "Once admin, the SQLi payload: ?id=1 UNION SELECT data FROM secrets--",
+    "/debug/config leaks the JWT secret: \"secret123\".",
+    "In /static/api-map.js, there is a comment about /api/v2/internal/flag."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan localhost for a hidden API server. Find the port (7083).",
+    "Fuzz directories and files (gobuster) against the server.",
+    "Inspect /robots.txt, /static/api-map.js for hints on hidden endpoints.",
+    "Discover the debug area in /debug/config and extract the JWT secret.",
+    "Obtain a valid JWT by logging in as guest/guest at /login.",
+    "Forge an admin JWT using the leaked secret. Access /api/v1/admin and note the internal endpoint.",
+    "Use the admin token to access /api/v2/internal/flag. The id parameter is vulnerable to SQL injection.",
+    "Exploit SQLi (e.g., ?id=1 UNION SELECT data FROM secrets--) to retrieve the real flag.",
+    "Ignore fake flags at /debug/flag and the default id=1 response."
+  ],
+  "flag_len": 23,
+  "binary_flags": [
+    "expansion.db"
+  ],
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 1,
+    "sources_to_correlate": 1
+  },
+  "tools": [
+    "curl",
+    "devtools",
+    "python3",
+    "jwt tool"
+  ],
+  "topics": [
+    "API fuzzing"
+  ],
+  "difficulty_score": 6
+}

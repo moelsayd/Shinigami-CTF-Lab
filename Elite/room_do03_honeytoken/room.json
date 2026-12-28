@@ -1,0 +1,54 @@
+{
+  "id": "do03_honeytoken",
+  "title": "Bait in the Dump",
+  "level": "Elite",
+  "order": 17,
+  "points": 3700,
+  "type": "legacy",
+  "scenario": "A credential dump is published next to the red-team honeytoken registry. Three entries are bait and any use is alerted.",
+  "skills": [
+    "Defense-Ops"
+  ],
+  "ports": {
+    "web": 9321,
+    "api": 9322
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/leaked"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "The dump is not the only document on that host.",
+    "Filter the dump against the registry before you try anything.",
+    "Read `/trap-registry`: it names the accounts whose use raises an alert.",
+    "The surviving account issues `session=`; the console wants it in `X-Session`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Pull the dump and the registry.",
+    "Remove every registered honeytoken from the candidate list.",
+    "Authenticate with a remaining account.",
+    "Open the operator console with the session."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 4,
+    "sources_to_correlate": 3
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "honeytokens",
+    "credential triage"
+  ],
+  "difficulty_score": 12
+}

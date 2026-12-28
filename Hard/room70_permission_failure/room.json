@@ -1,0 +1,68 @@
+{
+  "id": "room70_permission_failure",
+  "title": "Permission Propagation Failure",
+  "level": "Hard",
+  "order": 20,
+  "points": 2260,
+  "type": "legacy",
+  "scenario": "Auth drift",
+  "skills": [
+    "Identity"
+  ],
+  "ports": {
+    "proxy": 11001,
+    "service-a": 11022,
+    "service-b": 11033,
+    "monitor": 11044
+  },
+  "health": [
+    {
+      "port": "proxy"
+    },
+    {
+      "port": "service-a"
+    },
+    {
+      "port": "service-b"
+    },
+    {
+      "port": "monitor"
+    }
+  ],
+  "hints": [
+    "The monitoring service at 11044 shows fake logs – one of them reveals a fake flag.",
+    "After upgrading, Service B still doesn't check your role. Use the IDOR: `/service-b?user_id=3`.",
+    "The JWT token has a `kid` header. Try setting `kid=/dev/null` and signing with an empty key to become admin."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the corporate network to discover all running services behind the proxy.",
+    "Access the main portal and log in. Observe your role in the dashboard.",
+    "Visit Service A and discover the user upgrade functionality.",
+    "Exploit the JWT kid injection vulnerability to forge an admin token and upgrade your role in Service A.",
+    "After upgrading, visit Service B and attempt to access admin functionality.",
+    "Notice that Service B does NOT enforce admin permissions. Exploit the IDOR to view other users' data.",
+    "Retrieve the flag from the user \"flagholder\" (user_id=3).",
+    "Examine the monitoring service logs for additional clues and fake flags.",
+    "Observe rate limiting, proxy behavior, and logs that simulate a real enterprise environment."
+  ],
+  "flag_len": 23,
+  "binary_flags": [
+    "enterprise.db"
+  ],
+  "difficulty": {
+    "steps": 2,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "Auth drift"
+  ],
+  "difficulty_score": 9
+}

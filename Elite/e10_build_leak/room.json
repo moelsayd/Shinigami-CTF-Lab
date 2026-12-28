@@ -1,0 +1,53 @@
+{
+  "id": "e10_build_leak",
+  "title": "The Build Leak",
+  "level": "Elite",
+  "order": 11,
+  "points": 3250,
+  "type": "legacy",
+  "scenario": "A CI archive with three jobs. One of them logged in to the registry in a way everybody can read.",
+  "skills": [
+    "Supply-Chain"
+  ],
+  "ports": {
+    "ci": 14071,
+    "registry": 14072
+  },
+  "health": [
+    {
+      "port": "ci"
+    },
+    {
+      "port": "registry"
+    }
+  ],
+  "flag_len": 28,
+  "hint_penalty": 10,
+  "hints": [
+    "Read every job log; the interesting one is not the failing one.",
+    "A docker login line carries the registry token.",
+    "The registry takes Bearer auth; list the catalog before pulling a manifest."
+  ],
+  "tasks": [
+    "Enumerate the CI jobs.",
+    "Read the logs and find the credential that was printed.",
+    "Use it against the registry to list the catalog.",
+    "Pull the manifest of the service that holds the secret and read its environment."
+  ],
+  "tools": [
+    "curl",
+    "python3",
+    "jq"
+  ],
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 3
+  },
+  "topics": [
+    "CI/CD",
+    "secrets in logs",
+    "registry"
+  ],
+  "difficulty_score": 10
+}

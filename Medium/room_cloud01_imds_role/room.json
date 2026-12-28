@@ -1,0 +1,54 @@
+{
+  "id": "cloud01_imds_role",
+  "title": "Role Credentials on the Instance",
+  "level": "Medium",
+  "order": 20,
+  "points": 745,
+  "type": "legacy",
+  "scenario": "The instance metadata service answers without a session token, and the storage service accepts role credentials.",
+  "skills": [
+    "Cloud"
+  ],
+  "ports": {
+    "web": 9501,
+    "api": 9502
+  },
+  "health": [
+    {
+      "port": "web",
+      "path": "/latest/meta-data/iam/security-credentials"
+    },
+    {
+      "port": "api",
+      "path": "/health"
+    }
+  ],
+  "hints": [
+    "IMDSv1 needs no token: ask the metadata service what roles the instance carries.",
+    "Two roles are listed. One of them has credentials that expired years ago.",
+    "Request the live role's credentials and read `AccessKeyId` and `Token`.",
+    "Storage wants `X-Access-Key` and `X-Session-Token`, and the object key is `reports/flag.txt`."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Enumerate instance roles.",
+    "Compare the two roles before using either.",
+    "Fetch the live role's credentials.",
+    "Read the report object."
+  ],
+  "flag_len": 23,
+  "difficulty": {
+    "steps": 4,
+    "entry_ambiguity": 3,
+    "sources_to_correlate": 2
+  },
+  "tools": [
+    "curl",
+    "python3"
+  ],
+  "topics": [
+    "IMDSv1",
+    "instance role abuse"
+  ],
+  "difficulty_score": 9
+}

@@ -1,0 +1,64 @@
+{
+  "id": "room68_internal_graph",
+  "title": "Internal Graph Pivoting",
+  "level": "Hard",
+  "order": 18,
+  "points": 2180,
+  "type": "legacy",
+  "scenario": "Reverse proxy abuse",
+  "skills": [
+    "Network"
+  ],
+  "ports": {
+    "proxy": 10801,
+    "metadata": 10820,
+    "api": 10833,
+    "db": 10847
+  },
+  "health": [
+    {
+      "port": "proxy"
+    },
+    {
+      "port": "metadata"
+    },
+    {
+      "port": "api"
+    },
+    {
+      "port": "db"
+    }
+  ],
+  "hints": [
+    "الوصول المباشر ممنوع، لكن فيه طريق غير مباشر لسه مفتوح."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Scan the target to discover the listening services. Map the corporate network.",
+    "Access the main web portal. Log in and explore the functionality.",
+    "Find an open redirect that can be used to bypass the SSRF filter.",
+    "Chain the open redirect with the URL fetcher to reach the internal metadata service.",
+    "Extract a JWT token from the metadata service and analyze its structure.",
+    "Identify the kid parameter in the JWT header and exploit a kid injection vulnerability to forge an admin token.",
+    "Use the admin token to access the internal API and obtain a database token.",
+    "Query the internal database with the token to retrieve the final flag.",
+    "Observe rate limiting and fake logs that mimic a real corporate environment.",
+    "Beware of fake flags placed in metadata, debug pages, and API responses."
+  ],
+  "flag_len": 21,
+  "difficulty": {
+    "steps": 5,
+    "entry_ambiguity": 1,
+    "sources_to_correlate": 4
+  },
+  "tools": [
+    "curl",
+    "git",
+    "netcat",
+    "python3"
+  ],
+  "topics": [
+    "Reverse proxy abuse"
+  ],
+  "difficulty_score": 10
+}

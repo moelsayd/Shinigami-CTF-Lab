@@ -1,0 +1,45 @@
+{
+  "id": "room8_open_dir",
+  "title": "Open Directory Listing",
+  "level": "Easy",
+  "order": 8,
+  "points": 224,
+  "type": "legacy",
+  "scenario": "File enumeration",
+  "skills": [
+    "Web"
+  ],
+  "ports": {
+    "web": 8088
+  },
+  "health": [
+    {
+      "port": "web"
+    }
+  ],
+  "hints": [
+    "The server is misconfigured to list files when no index page exists.",
+    "Look for flag.txt among the displayed files.",
+    "Try visiting http://localhost:8088/ directly."
+  ],
+  "hint_penalty": 10,
+  "tasks": [
+    "Identify the web service port (8088).",
+    "Browse to the server root and observe the directory listing.",
+    "Locate and download the flag file from the exposed listing."
+  ],
+  "flag_len": 21,
+  "difficulty": {
+    "steps": 6,
+    "entry_ambiguity": 2,
+    "sources_to_correlate": 5
+  },
+  "tools": [
+    "curl",
+    "browser"
+  ],
+  "topics": [
+    "File enumeration"
+  ],
+  "difficulty_score": 13
+}
